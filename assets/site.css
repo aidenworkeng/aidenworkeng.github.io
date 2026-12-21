@@ -1,0 +1,42 @@
+/* Shared styles for aidenworkeng.github.io */
+:root{
+  --bg:#fbfaf7; --card:#ffffff; --ink:#191917; --ink2:#5d5a53; --ink3:#8b877e; --line:#e4e0d6; --line2:#cfcabd;
+  --accent:#2f4a3a; --accent2:#e9efe9; --D:#2b4f80; --R:#a8322c; --I:#6a4f87;
+  --serif:"Newsreader",Georgia,serif; --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:58px}
+.brand{font-family:var(--serif);font-size:20px;text-decoration:none;font-weight:500}
+.topnav{display:flex;gap:22px;font-size:14px}
+.topnav a{text-decoration:none;color:var(--ink2)}
+.topnav a:hover{color:var(--ink)}
+@media(max-width:700px){.topnav{gap:14px;font-size:13px}.topnav .hide-m{display:none}}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(40px,6vw,62px);line-height:1.04}
+h2{font-size:30px;line-height:1.15}
+h3{font-size:21px;line-height:1.25}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.muted{color:var(--ink2)} .small{font-size:14px}
+.sec{padding:64px 0;border-top:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;cursor:pointer;line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{display:inline-block;font-family:var(--mono);font-size:11.5px;border:1px solid var(--line2);border-radius:20px;padding:2px 9px;color:var(--ink2);background:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13.5px;color:var(--ink2)}
+.footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.back{font-size:14px;text-decoration:none;color:var(--ink2)} .back:hover{color:var(--ink)}
+.page-head{padding:44px 0 30px}
+.page-head p{max-width:720px;font-size:18px;color:var(--ink2);margin:14px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);text-align:left;font-weight:400;border-bottom:1px solid var(--line2);padding:6px 6px}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.dtx{color:var(--D)} .rtx{color:var(--R)}
+@media (prefers-reduced-motion:no-preference){.fade{animation:fade .5s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
