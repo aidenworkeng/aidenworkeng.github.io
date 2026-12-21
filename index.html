@@ -5,74 +5,205 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aiden Huff</title>
 <meta name="description" content="Aiden Huff. Sustainability, eco design and design in general. Projects and build log.">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Caveat:wght@500;700&family=Special+Elite&family=Oswald:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f0e6; --grid:#d9e2e6; --ink:#1f1d1a; --ink2:#5b564d; --pencil:#3b4a6b;
+    --moss:#46573a; --clay:#9c4f2b; --tape:rgba(236,226,190,.82);
+    --serif:"Newsreader",Georgia,serif; --hand:"Caveat","Comic Sans MS",cursive;
+    --type:"Special Elite","Courier New",monospace; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.55;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:26px 26px;background-position:-1px -1px;}
+  a{color:inherit}
+  .wrap{max-width:980px;margin:0 auto;padding:34px 24px 80px;position:relative}
+  /* red margin line like a notebook */
+  .wrap::before{content:"";position:absolute;top:0;bottom:0;left:-8px;width:2px;background:rgba(196,76,64,.35)}
+  @media(max-width:700px){.wrap::before{display:none}}
+
+  .top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:13px}
+  .top nav a{margin-left:18px;text-decoration:none;border-bottom:1px solid transparent}
+  .top nav a:hover{border-color:var(--ink)}
+
+  .hero{margin:70px 0 40px;position:relative}
+  h1{font-weight:400;font-size:clamp(54px,11vw,112px);line-height:.92;margin:0;letter-spacing:-.02em}
+  .scribble{display:block;width:min(430px,70%);height:26px;margin:2px 0 26px -6px}
+  .scribble path{fill:none;stroke:var(--clay);stroke-width:3;stroke-linecap:round}
+  .lede{font-size:clamp(21px,2.6vw,26px);max-width:640px;margin:0 0 12px;line-height:1.4}
+  .lede2{max-width:600px;color:var(--ink2);margin:0}
+  s{text-decoration-color:var(--clay);text-decoration-thickness:2px;color:var(--ink2)}
+  .note{font-family:var(--hand);color:var(--pencil);font-size:25px;line-height:1.1;position:absolute;white-space:nowrap}
+  .hero .note{right:2%;top:8px;transform:rotate(4deg)}
+  .note svg{display:inline-block;vertical-align:middle}
+  .note path{fill:none;stroke:var(--pencil);stroke-width:2;stroke-linecap:round}
+
+  h2{font-weight:400;font-size:34px;margin:0 0 4px;display:inline-block;position:relative}
+  h2::after{content:"";position:absolute;left:-4px;right:-10px;bottom:6px;height:11px;background:rgba(231,205,120,.55);z-index:-1;transform:rotate(-1deg)}
+  section{margin-top:86px;position:relative}
+  .sub{font-family:var(--mono);font-size:12px;color:var(--ink2);letter-spacing:.06em;text-transform:uppercase;margin-left:12px}
+
+  /* project scraps */
+  .scraps{display:grid;grid-template-columns:1.15fr .85fr;gap:34px 30px;margin-top:30px}
+  @media(max-width:760px){.scraps{grid-template-columns:1fr}}
+  .scrap{position:relative;display:block;text-decoration:none;color:inherit;
+    box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 24px -14px rgba(40,30,10,.45);transition:transform .25s ease}
+  .scrap:hover{transform:rotate(0deg) translateY(-3px)!important}
+  .scrap .tape{position:absolute;width:96px;height:26px;background:var(--tape);top:-12px;left:50%;
+    transform:translateX(-50%) rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .scrap .go{font-family:var(--mono);font-size:12px;letter-spacing:.05em;margin-top:14px;display:inline-block;border-bottom:1px solid currentColor}
+
+  /* 01 newspaper clipping */
+  .news{align-self:start;grid-row:span 2;background:#efe9db;padding:22px 24px 24px;transform:rotate(-1.3deg);
+    background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:3px 3px;
+    clip-path:polygon(0 1%,4% 0,9% 1.2%,15% .2%,22% 1%,30% 0,38% .8%,47% 0,55% 1.1%,63% .1%,72% .9%,80% 0,88% 1%,95% .2%,100% 1%,100% 99%,94% 100%,86% 98.9%,78% 100%,69% 99.1%,60% 100%,51% 99%,42% 100%,33% 99.2%,24% 100%,15% 99%,7% 100%,0 99.1%)}
+  .news .mast{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:12px;display:flex;justify-content:space-between;border-bottom:3px double var(--ink);padding-bottom:6px}
+  .news .hed{font-family:"Oswald",sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(34px,5vw,50px);line-height:.95;margin:14px 0 10px;letter-spacing:-.01em}
+  .news .dek{font-size:17px;line-height:1.4;columns:2;column-gap:20px;column-rule:1px solid #cbc3b0}
+  .news .mini{display:flex;height:16px;margin:14px 0 4px;border:1px solid var(--ink)}
+  .news .mini span:first-child{background:#2b4f80;flex:0 0 52%}
+  .news .mini span:last-child{background:#a8322c;flex:1}
+  .news .tick{font-family:var(--mono);font-size:11px;display:flex;justify-content:space-between}
+  @media(max-width:560px){.news .dek{columns:1}}
+
+  /* 02 receipt */
+  .receipt{background:#fffdf7;padding:20px 22px 30px;font-family:var(--mono);font-size:13.5px;transform:rotate(1.4deg);
+    clip-path:polygon(0 0,100% 0,100% 96%,95% 100%,90% 96%,85% 100%,80% 96%,75% 100%,70% 96%,65% 100%,60% 96%,55% 100%,50% 96%,45% 100%,40% 96%,35% 100%,30% 96%,25% 100%,20% 96%,15% 100%,10% 96%,5% 100%,0 96%)}
+  .receipt h3{font-family:var(--serif);font-weight:500;font-size:25px;margin:0 0 2px;color:var(--moss)}
+  .receipt .ln{display:flex;justify-content:space-between;border-bottom:1px dotted #bdb6a3;padding:4px 0}
+  .receipt .tot{font-weight:500;border-bottom:none;border-top:2px solid var(--ink);margin-top:4px;padding-top:6px}
+  .receipt p{font-family:var(--serif);font-size:16px;margin:12px 0 0}
+
+  /* 03 folder */
+  .folder{background:#e3c98f;padding:30px 22px 22px;transform:rotate(-.7deg);margin-top:16px;border-radius:0 6px 6px 6px}
+  .folder::before{content:"";position:absolute;left:0;top:-18px;width:42%;height:20px;background:#e3c98f;border-radius:6px 10px 0 0}
+  .folder .lbl{font-family:var(--type);font-size:14px;background:#fbf7ea;display:inline-block;padding:3px 10px;position:absolute;top:-14px;left:14px;transform:rotate(-1deg)}
+  .folder h3{font-family:var(--type);font-weight:400;font-size:24px;margin:6px 0 6px}
+  .folder p{font-size:16.5px;margin:0}
+  .stamp{position:absolute;right:14px;top:18px;font-family:var(--type);color:#a12d22;border:2px solid #a12d22;padding:1px 8px;transform:rotate(9deg);opacity:.8;font-size:14px}
+
+  /* bench sticky */
+  .bench{margin-top:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  @media(max-width:760px){.bench{grid-template-columns:1fr}}
+  .sticky{background:#f6e7a1;padding:18px 18px 22px;box-shadow:0 10px 18px -14px rgba(60,50,0,.6);font-size:17px}
+  .sticky:nth-child(1){transform:rotate(-2deg)} .sticky:nth-child(2){transform:rotate(1.6deg);background:#f3dca0}
+  .sticky:nth-child(3){transform:rotate(-.6deg);background:#e9eec0}
+  .sticky h3{font-family:var(--hand);font-weight:700;font-size:28px;margin:0 0 4px;line-height:1}
+  .sticky p{margin:0}
+  .sticky .bar{height:8px;border:1.5px solid var(--ink);margin-top:12px;position:relative;border-radius:2px}
+  .sticky .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);opacity:.75}
+  .soon{font-family:var(--hand);font-size:23px;color:var(--pencil);margin-top:34px;transform:rotate(-.6deg)}
+
+  /* about index card */
+  .card{background:#fffef9;max-width:760px;padding:26px 30px 28px 64px;position:relative;margin-top:24px;transform:rotate(.4deg);
+    background-image:linear-gradient(transparent 33px,#bcd2e0 33px,#bcd2e0 34px,transparent 34px);background-size:100% 34px;
+    line-height:34px;box-shadow:0 12px 26px -18px rgba(0,0,0,.5)}
+  .card::before{content:"";position:absolute;left:48px;top:0;bottom:0;width:1.5px;background:rgba(196,76,64,.55)}
+  .card p{margin:0 0 34px}
+  .card ul{list-style:none;margin:0;padding:0}
+  .card li span{font-family:var(--hand);font-size:24px;color:var(--pencil);margin-right:8px}
+
+  .log .entry{display:grid;grid-template-columns:130px 1fr;gap:16px;margin-top:22px}
+  .log .d{font-family:var(--type);font-size:14px;padding-top:4px}
+  .log p{margin:0}
+  @media(max-width:560px){.log .entry{grid-template-columns:1fr;gap:2px}}
+
+  footer{margin-top:90px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:13px;color:var(--ink2)}
+  @media (prefers-reduced-motion:no-preference){
+    .scrap,.sticky{animation:drop .6s cubic-bezier(.2,.8,.2,1) both}
+    .receipt{animation-delay:.08s}.folder{animation-delay:.16s}
+    @keyframes drop{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+    .scribble path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1.1s .3s ease forwards}
+    @keyframes draw{to{stroke-dashoffset:0}}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="home" href="./">Aiden Huff</a>
-    <nav><a href="#projects">Projects</a><a href="#about">About</a><a href="#log">Build log</a></nav>
+    <span>aidenworkeng.github.io</span>
+    <nav><a href="#projects">projects</a><a href="#about">about</a><a href="#log">log</a></nav>
   </header>
 
-  <h1 class="fade">Aiden Huff</h1>
-  <p class="lede fade d1">High school senior from Western New York who's into sustainability, eco design and honestly just design in general. Most of my projects start with the same question. How could this be built better and waste less?</p>
-  <p class="fade d2" style="color:var(--ink-2)">I'm heading into construction and design in college. This is where I keep what I build along the way, including the occasional fish tank.</p>
+  <div class="hero">
+    <h1>Aiden Huff</h1>
+    <svg class="scribble" viewBox="0 0 430 26" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15 C 60 6, 120 20, 190 12 S 320 6, 360 14 S 410 18, 426 9"/></svg>
+    <p class="lede">High school senior from Western New York who's into sustainability, eco design and honestly just design in general.</p>
+    <p class="lede2">I'm heading into construction and design in college. This is where I keep <s>everything</s> what I build along the way.</p>
+    <span class="note">hi, this is my stuff</span>
+  </div>
 
   <section id="projects">
-    <div class="section-head"><h2>Projects</h2><span class="label">Updated Dec 2026</span></div>
-    <ul class="projects">
-      <li><a class="row" href="election-simulator/">
-        <span class="num">01</span>
-        <div><h3>Election Simulator</h3><p>Build two candidates, pick a House or Senate race, and see how a simple, fully transparent model plays it out.</p></div>
-        <span class="tag live">Live</span></a></li>
-      <li><a class="row" href="carbon-calculator/">
-        <span class="num">02</span>
-        <div><h3>Home Carbon Calculator</h3><p>Plug in your household's energy and driving and see your yearly CO₂, plus which upgrades would cut it the most.</p></div>
-        <span class="tag live">Live</span></a></li>
-      <li><a class="row" href="my-representatives/">
-        <span class="num">03</span>
-        <div><h3>Who Represents Me</h3><p>First version of my politician accountability project. Who represents my area in Congress, with sourced facts and direct links to their votes and funding.</p></div>
-        <span class="tag live">v1</span></a></li>
-      <li><div class="row">
-        <span class="num">04</span>
-        <div><h3>Sustainable Home Design</h3><p>An eco house I'm modeling in Revit, built around using less energy and fewer materials.</p></div>
-        <span class="tag wip">In progress</span></div></li>
-      <li><div class="row">
-        <span class="num">05</span>
-        <div><h3>Tonawanda Coke Site Study</h3><p>A redesign of a polluted industrial site in my hometown into something people would actually want to be near.</p></div>
-        <span class="tag wip">In progress</span></div></li>
-      <li><div class="row">
-        <span class="num">06</span>
-        <div><h3>Wildfire Detection System</h3><p>An early warning device that uses thermal imaging and sensors to catch fires before they spread.</p></div>
-        <span class="tag wip">In progress</span></div></li>
-    </ul>
-    <p class="note" style="margin-top:20px"><span class="label">Coming soon</span><br>Filterless shrimp ecosystem inside an architectural model · DIY synthesizer · PS1 turned CD player</p>
+    <h2>Projects</h2><span class="sub">3 live · 3 on the bench</span>
+    <span class="note" style="right:4%;top:-4px;transform:rotate(-5deg)">start with the election one
+      <svg width="40" height="34" viewBox="0 0 40 34"><path d="M6 4 C 18 8, 26 16, 30 28 M30 28 L 22 24 M30 28 L 33 19"/></svg></span>
+
+    <div class="scraps">
+      <a class="scrap news" href="election-simulator/">
+        <div class="mast"><span>Election Simulator</span><span>2008 – 2024</span></div>
+        <div class="hed">Rerun any election in America</div>
+        <div class="dek">Pick a year, then zoom into any state or county and change the candidates. Every county starts from its real result, then shifts based on the platforms you build. Type in your own policies and the simulator reads them too.</div>
+        <div class="mini"><span></span><span></span></div>
+        <div class="tick"><span>3,100+ counties</span><span>5 elections</span><span>real results</span></div>
+        <span class="go">open it →</span>
+      </a>
+
+      <a class="scrap receipt" href="carbon-calculator/">
+        <div class="tape"></div>
+        <h3>Home Carbon Calculator</h3>
+        <div class="ln"><span>electricity</span><span>3.3 t</span></div>
+        <div class="ln"><span>heating</span><span>3.8 t</span></div>
+        <div class="ln"><span>driving</span><span>6.6 t</span></div>
+        <div class="ln tot"><span>CO₂ / year</span><span>13.8 t</span></div>
+        <p>Your bills in, your household's yearly CO₂ out, plus which upgrades would cut it the most.</p>
+        <span class="go">open it →</span>
+      </a>
+
+      <a class="scrap folder" href="my-representatives/">
+        <span class="lbl">FILE · NY-24 / NY-26</span>
+        <span class="stamp">v2</span>
+        <h3>Who Represents Me</h3>
+        <p>My politician accountability project. Who represents my area, how they actually voted on the biggest bills of 2025, and where their campaign money comes from.</p>
+        <span class="go">open the file →</span>
+      </a>
+    </div>
+
+    <div class="bench">
+      <div class="sticky"><h3>Sustainable Home Design</h3><p>An eco house I'm modeling in Revit, built around using less energy and fewer materials.</p><div class="bar"><i style="width:35%"></i></div></div>
+      <div class="sticky"><h3>Tonawanda Coke Site Study</h3><p>Redesigning a polluted industrial site in my hometown into something people would actually want to be near.</p><div class="bar"><i style="width:20%"></i></div></div>
+      <div class="sticky"><h3>Wildfire Detection</h3><p>An early warning device that uses thermal imaging and sensors to catch fires before they spread.</p><div class="bar"><i style="width:15%"></i></div></div>
+    </div>
+    <p class="soon">next up, maybe → a DIY synthesizer · a PS1 turned into a CD player</p>
   </section>
 
   <section id="about">
-    <div class="section-head"><h2>About</h2></div>
-    <div class="cols">
-      <div>
-        <p>I intern at Montante Construction and Voss Manufacturing, work at Wegmans, and run the Model UN club I started at Niagara Wheatfield High School. My Environmental Club team took 1st place at our regional Environmental Ambassador Summit.</p>
-        <p>I like seeing how things actually get built, from the plans all the way to the job site.</p>
-      </div>
-      <div>
-        <p class="label">Outside the work</p>
-        <ul class="list">
-          <li><span>Chess</span>Italian Game and the Ruy Lopez</li>
-          <li><span>Skateboarding</span>Alix Rice Peace Park</li>
-          <li><span>Movies</span>A Bronx Tale, Monty Python and the Holy Grail</li>
-          <li><span>Games</span>Project Zomboid, for the limited-resource base building</li>
-          <li><span>Reading</span>Angela's Ashes, and The Stranger to get into philosophy</li>
-        </ul>
-      </div>
+    <h2>About</h2>
+    <div class="card">
+      <p>I intern at Montante Construction and Voss Manufacturing, work at Wegmans, and run the Model UN club I started at Niagara Wheatfield High School. My Environmental Club team took 1st place at our regional Environmental Ambassador Summit.</p>
+      <p>I like seeing how things actually get built, from the plans all the way to the job site.</p>
+      <ul>
+        <li><span>chess</span>Italian Game and the Ruy Lopez</li>
+        <li><span>skating</span>Alix Rice Peace Park</li>
+        <li><span>movies</span>A Bronx Tale, Monty Python and the Holy Grail</li>
+        <li><span>games</span>Project Zomboid, for the limited-resource base building</li>
+        <li><span>reading</span>Angela's Ashes, and The Stranger to get into philosophy</li>
+      </ul>
     </div>
   </section>
 
   <section id="log">
-    <div class="section-head"><h2>Build log</h2></div>
+    <h2>Build log</h2>
     <div class="log">
-      <div class="entry"><span class="label">Dec 20, 2026</span>
+      <div class="entry"><span class="d">Dec 20, 2026</span>
+        <p>Second pass on the same night. The election simulator now runs on real county results from 2008 to 2024 with a map, and Who Represents Me hit v2 with votes and money side by side.</p></div>
+      <div class="entry"><span class="d">Dec 20, 2026</span>
         <p>Rebuilt this site from scratch. Shipped three projects in one night, the election simulator, the home carbon calculator and the first version of Who Represents Me.</p></div>
     </div>
   </section>

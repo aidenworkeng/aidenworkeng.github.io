@@ -3,199 +3,621 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Election Simulator · Aiden Huff</title>
-<meta name="description" content="A civic-education election simulator for House and Senate races with a fully transparent model.">
-<link rel="stylesheet" href="../assets/style.css">
+<title>The Rerun · Election Simulator</title>
+<meta name="description" content="Rerun any U.S. presidential election from 2008 to 2024. Real county results, a live map, and candidates you build yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  .cand { border-top: 3px solid var(--line); }
-  .cand.a { border-top-color: var(--moss); }
-  .cand.b { border-top-color: var(--clay); }
-  .stance-scale { display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--ink-2); margin-top:-4px; }
-  .result-head { display:flex; justify-content:space-between; align-items:end; gap:16px; flex-wrap:wrap; }
-  .checkrow { display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12px; color:var(--ink-2); }
+  :root{--paper:#f1ede3;--paper2:#e8e2d3;--ink:#141414;--ink2:#575247;--rule:#141414;--soft:#c9c1ad;
+    --D:#2b4f80;--R:#a8322c;--Dl:#dfe6ef;--Rl:#f2dfdc;
+    --head:"Oswald",Impact,sans-serif;--serif:"Source Serif 4",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.5;
+    background-image:radial-gradient(rgba(0,0,0,.03) 1px,transparent 1px);background-size:3px 3px}
+  a{color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 22px 60px}
+  .back{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--ink2)}
+  .back:hover{color:var(--ink)}
+  .mast{border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:10px;padding:10px 0 8px;text-align:center}
+  .mast h1{font-family:var(--head);font-weight:700;text-transform:uppercase;font-size:clamp(46px,9vw,96px);line-height:.9;margin:0;letter-spacing:.01em}
+  .dateline{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;border-bottom:3px double var(--ink);padding:6px 0;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+  .kicker{font-family:var(--head);text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--ink2)}
+  h2{font-family:var(--head);text-transform:uppercase;font-weight:700;font-size:30px;line-height:1;margin:0 0 6px}
+  h3{font-family:var(--head);text-transform:uppercase;font-weight:500;font-size:19px;margin:0 0 6px;letter-spacing:.02em}
+  .lede{font-size:19px;max-width:860px;margin:0 0 18px}
+
+  .bar-ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;padding:12px 0 14px;border-bottom:1px solid var(--ink)}
+  .ctl label{display:block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:4px}
+  select,input[type=text],textarea{font:inherit;font-size:16px;background:#faf8f2;border:1px solid var(--ink);border-radius:0;padding:7px 9px;color:var(--ink)}
+  select{font-family:var(--head);font-size:18px;padding:5px 8px}
+  .search{position:relative}
+  .search input{width:250px}
+  .sugg{position:absolute;z-index:20;top:100%;left:0;right:0;background:#faf8f2;border:1px solid var(--ink);border-top:none;max-height:260px;overflow:auto;display:none}
+  .sugg div{padding:6px 9px;cursor:pointer;font-size:15px}
+  .sugg div:hover,.sugg div.on{background:var(--paper2)}
+  .seg{display:inline-flex;border:1px solid var(--ink)}
+  .seg button{font-family:var(--mono);font-size:12px;background:transparent;border:0;padding:8px 10px;cursor:pointer;color:var(--ink)}
+  .seg button+button{border-left:1px solid var(--ink)}
+  .seg button.on{background:var(--ink);color:var(--paper)}
+  .btn{font-family:var(--mono);font-size:12px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:8px 12px;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn:hover{opacity:.85}
+
+  .main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:0;border-bottom:1px solid var(--ink)}
+  .mapcol{border-right:1px solid var(--ink);padding:14px 18px 10px 0;position:relative}
+  .side{padding:14px 0 16px 18px}
+  @media(max-width:900px){.main{grid-template-columns:1fr}.mapcol{border-right:0;padding-right:0;border-bottom:1px solid var(--ink)}.side{padding-left:0}}
+  #map{width:100%;height:auto;display:block;touch-action:manipulation}
+  #map .c{stroke:none}
+  #map.showc .c{stroke:rgba(255,255,255,.35);stroke-width:.25px}
+  #map .s{fill:none;stroke:#f1ede3;stroke-width:.9px;pointer-events:none}
+  #map .st{fill:transparent;cursor:pointer}
+  #map .st:hover{fill:rgba(255,255,255,.12)}
+  #map .sel{fill:none;stroke:var(--ink);stroke-width:1.6px;pointer-events:none}
+  .maptools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .where{font-family:var(--head);text-transform:uppercase;font-size:22px}
+  .legend{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;margin-top:6px}
+  .legend .grad{height:10px;width:220px;border:1px solid var(--ink)}
+  .tip{position:fixed;pointer-events:none;background:#faf8f2;border:1px solid var(--ink);padding:7px 10px;font-size:14px;line-height:1.35;z-index:50;display:none;max-width:240px;box-shadow:3px 3px 0 rgba(0,0,0,.15)}
+  .tip b{font-family:var(--head);text-transform:uppercase;font-weight:500;font-size:16px}
+
+  .big{font-family:var(--head);font-weight:700;font-size:clamp(30px,3.3vw,42px);line-height:1;text-transform:uppercase}
+  .big .d{color:var(--D)} .big .r{color:var(--R)}
+  .evbar{position:relative;height:26px;border:1px solid var(--ink);display:flex;margin:10px 0 4px;background:#fff}
+  .evbar i{display:block;height:100%}
+  .evbar .mid{position:absolute;left:50%;top:-6px;bottom:-6px;border-left:2px solid var(--ink)}
+  .evlab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:14px 0;border-top:1px solid var(--ink)}
+  .stats>div{padding:8px 0;border-bottom:1px solid var(--soft)}
+  .stats>div:nth-child(odd){padding-right:10px;border-right:1px solid var(--soft)}
+  .stats>div:nth-child(even){padding-left:10px}
+  .stats .k{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}
+  .stats .v{font-family:var(--head);font-size:24px;line-height:1.1}
+  .flips{font-size:15px}
+  .flips .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;border:1px solid currentColor;padding:1px 6px;margin:2px 4px 2px 0;cursor:pointer}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);text-align:left;font-weight:400;border-bottom:1px solid var(--ink);padding:4px 4px}
+  td{padding:5px 4px;border-bottom:1px solid var(--soft)}
+  td.n{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+  tr.click{cursor:pointer} tr.click:hover{background:var(--paper2)}
+  .dtx{color:var(--D)} .rtx{color:var(--R)}
+  .why{font-size:15px;margin:8px 0}
+  .why .row{display:flex;justify-content:space-between;border-bottom:1px dotted var(--soft);padding:3px 0}
+  .why .row span:last-child{font-family:var(--mono);font-size:13px}
+
+  .cands{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--ink)}
+  .cand{padding:16px 18px 20px 0}
+  .cand+.cand{border-left:1px solid var(--ink);padding:16px 0 20px 18px}
+  @media(max-width:760px){.cands{grid-template-columns:1fr}.cand+.cand{border-left:0;border-top:1px solid var(--ink);padding-left:0}}
+  .cand .nm{font-family:var(--head);font-size:30px;font-weight:700;text-transform:uppercase;border:0;border-bottom:2px solid currentColor;background:transparent;width:100%;padding:2px 0;color:inherit}
+  .cand.D{color:var(--D)} .cand.R{color:var(--R)}
+  .cand .inner{color:var(--ink)}
+  .iss{margin:12px 0}
+  .iss .t{display:flex;justify-content:space-between;font-size:15px}
+  .iss .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+  .iss .eff{font-family:var(--mono);font-size:11px}
+  input[type=range]{width:100%;accent-color:var(--ink);margin:4px 0 0}
+  .D input[type=range]{accent-color:var(--D)} .R input[type=range]{accent-color:var(--R)}
+  .rng{position:relative}
+  .rng .real{position:absolute;top:-2px;width:2px;height:8px;background:var(--ink2);pointer-events:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  textarea{width:100%;min-height:96px;resize:vertical;font-family:var(--serif)}
+  .platform{margin-top:10px;font-size:15px}
+  .platform li{margin:6px 0}
+  .chip{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--ink2);padding:0 5px;margin-left:4px;color:var(--ink2)}
+  .miss{color:var(--ink2);font-style:italic}
+  .fine{font-size:13.5px;color:var(--ink2)}
+
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--ink)}
+  .cols3>div{padding:16px 18px 18px 0}
+  .cols3>div+div{border-left:1px solid var(--ink);padding-left:18px}
+  @media(max-width:900px){.cols3{grid-template-columns:1fr}.cols3>div+div{border-left:0;border-top:1px solid var(--soft);padding-left:0}}
+  .issues li{margin:4px 0}
+  ol.how{padding-left:20px;margin:6px 0}
+  ol.how li{margin:5px 0}
+  .src{font-size:14px}
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink2);padding-top:14px}
+  .loading{font-family:var(--mono);font-size:13px;padding:60px 0;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <a class="home" href="../">Aiden Huff</a>
-    <nav><a href="../#projects">Projects</a><a href="#how">How it works</a></nav>
-  </header>
+  <a class="back" href="../">← aiden's projects</a>
+  <header class="mast"><h1>The Rerun</h1></header>
+  <div class="dateline"><span>Election simulator</span><span id="dl-year">Presidential elections, 2008 to 2024</span><span>By Aiden Huff</span></div>
 
-  <h1 class="fade" style="font-size:clamp(38px,7vw,60px)">Election Simulator</h1>
-  <p class="lede fade d1">Build two candidates, drop them into a House or Senate race, and see what happens. Every number the model uses is on this page, so you can see exactly why someone wins.</p>
-  <p class="note fade d2">This teaches how elections work. It is not a forecast of any real race.</p>
+  <p class="lede">Pick a year and every county in the country starts from how it really voted. Then change the candidates. Move their positions on the issues voters cared about that year, type in your own policies, and watch the map redraw itself county by county.</p>
 
-  <section>
-    <div class="section-head"><h2>The race</h2></div>
-    <div class="grid2">
-      <div class="field"><label>Chamber</label>
-        <select id="chamber"><option value="house">U.S. House district</option><option value="senate">U.S. Senate (statewide)</option></select></div>
-      <div class="field"><label>Example seat</label>
-        <select id="preset">
-          <option value="20">Strongly Democratic (D+20)</option>
-          <option value="5">Leans Democratic (D+5)</option>
-          <option value="0" selected>Evenly split (Even)</option>
-          <option value="-5">Leans Republican (R+5)</option>
-          <option value="-20">Strongly Republican (R+20)</option>
-        </select></div>
-      <div class="field"><label>Partisan lean <span class="val" id="leanVal"></span></label>
-        <input type="range" id="lean" min="-25" max="25" value="0"></div>
-      <div class="field"><label>National mood <span class="val" id="natVal"></span></label>
-        <input type="range" id="nat" min="-8" max="8" value="0"></div>
+  <div class="bar-ctrl">
+    <div class="ctl"><label for="year">Election</label>
+      <select id="year"></select></div>
+    <div class="ctl search"><label for="q">Jump to a state or county</label>
+      <input id="q" type="text" placeholder="Try Niagara, NY" autocomplete="off"><div class="sugg" id="sugg"></div></div>
+    <div class="ctl"><label>Map shows</label>
+      <div class="seg" id="mode"><button data-m="sim" class="on">Your sim</button><button data-m="real">Real result</button><button data-m="shift">Change</button></div></div>
+    <div class="ctl"><label>Detail</label>
+      <div class="seg" id="detail"><button data-d="states" class="on">States</button><button data-d="counties">Counties</button></div></div>
+    <div class="ctl"><label for="mood">National mood <span id="moodv">even</span></label>
+      <input id="mood" type="range" min="-10" max="10" step="0.5" value="0" style="width:170px"></div>
+    <div class="ctl"><button class="btn ghost" id="reset">Reset to real candidates</button></div>
+  </div>
+
+  <div class="main">
+    <div class="mapcol">
+      <div class="maptools"><span class="where" id="where">United States</span><button class="btn ghost" id="up" style="display:none">← Whole country</button></div>
+      <div id="mapbox"><div class="loading">Loading 3,100 counties…</div></div>
+      <div class="legend"><span id="lg-l">R +40</span><span class="grad" id="grad"></span><span id="lg-r">D +40</span><span id="lg-note" style="margin-left:8px;color:var(--ink2)">click a state to zoom in</span></div>
     </div>
-  </section>
+    <aside class="side" id="side"></aside>
+  </div>
 
-  <section>
-    <div class="section-head"><h2>The candidates</h2></div>
-    <div class="grid2" id="cands"></div>
-  </section>
+  <div class="cands" id="cands"></div>
 
-  <section>
-    <div class="result-head">
-      <div><span class="label">Result</span><h2 id="headline" style="margin-top:6px">Set up your race</h2></div>
-      <button class="btn" id="run">Run 2,000 elections</button>
+  <div class="cols3">
+    <div>
+      <h3>What voters cared about in <span class="yy"></span></h3>
+      <ul class="issues" id="issues"></ul>
+      <p class="fine">Each issue's weight in the model is my own estimate, guided by Pew Research Center and Gallup polling from that year.</p>
     </div>
-    <div style="margin:22px 0 8px" class="bar"><div id="barA" style="background:var(--moss);width:50%"></div><div id="barB" style="background:var(--clay);width:50%"></div></div>
-    <div style="display:flex;justify-content:space-between" class="label"><span id="shareA"></span><span id="shareB"></span></div>
-
-    <div class="grid2" style="margin-top:28px">
-      <div><span class="label">Win chance</span>
-        <div class="big" id="winA" style="color:var(--moss);margin-top:6px">–</div>
-        <div class="note" id="winNote"></div></div>
-      <div><span class="label">Expected vote share (two-candidate)</span>
-        <div class="big" id="expA" style="margin-top:6px">–</div>
-        <div class="note">Before random election-day noise</div></div>
+    <div>
+      <h3>How it works</h3>
+      <ol class="how">
+        <li>Every county starts from its real two-party result that year.</li>
+        <li>From that result, the model guesses where the typical voter there sits, from very liberal to very conservative.</li>
+        <li>On each issue, it checks whether your candidates moved closer to or farther from that voter than the real candidates were. Issues voters cared about more count for more.</li>
+        <li>Then it adds the national mood, each campaign's strength, and any extra policies you typed in.</li>
+        <li>It reruns the whole election 2,000 times with polling-sized errors to get each side's chance of winning.</li>
+      </ol>
+      <p class="fine">If you change nothing, you get the real result back. Every difference you see comes from something you changed.</p>
     </div>
+    <div>
+      <h3>What it can't do</h3>
+      <ul class="fine" style="padding-left:18px;margin:6px 0">
+        <li>It only models the two major parties.</li>
+        <li>Maine and Nebraska split some electoral votes by district. Here they go winner-take-all.</li>
+        <li>Alaska doesn't report by borough, so it runs as one statewide unit.</li>
+        <li>The 2016 county file is an election-night count that misses some late ballots, mostly in California. No state's winner changes because of it.</li>
+        <li>Connecticut switched to planning regions in 2024, so its 2024 county numbers are estimated from 2020 plus the statewide swing.</li>
+        <li>Voters are more complicated than one left-to-right line. This is a toy model for exploring, not a forecast.</li>
+      </ul>
+    </div>
+  </div>
 
-    <h3 style="margin-top:36px">Why, step by step</h3>
-    <table style="margin-top:10px"><thead><tr><th>Step</th><th>What it measures</th><th class="n" id="thA">A</th></tr></thead><tbody id="steps"></tbody></table>
+  <section style="padding:16px 0 6px;border-bottom:1px solid var(--ink)">
+    <h3>Sources</h3>
+    <ul class="src">
+      <li>County results 2008 to 2024, the US County Level Election Results dataset by Tony McGovern on GitHub. Alaska statewide totals from the official state results.</li>
+      <li>County and state shapes, the us-atlas project, built from U.S. Census Bureau cartographic boundary files.</li>
+      <li>Voter issues, Pew Research Center surveys on top voting issues for 2008, 2012, 2016, 2020 and 2024, and Gallup's 2024 survey on the issues most important to the presidential vote.</li>
+      <li>Electoral votes, the apportionments after the 2000, 2010 and 2020 censuses.</li>
+    </ul>
   </section>
-
-  <section id="how">
-    <div class="section-head"><h2>How it works</h2></div>
-    <p>The model builds candidate A's share of the two-candidate vote in five steps. Every weight is a simple assumption I picked so the logic is easy to follow. None of them are fitted to real election data, and you're welcome to argue with them.</p>
-    <table>
-      <thead><tr><th>Step</th><th>Rule</th></tr></thead>
-      <tbody>
-        <tr><td>1. Party strength</td><td>A Democrat starts at 50 + lean + national mood. A Republican starts at 50 minus both. An independent starts at 38, since they usually lack a party's voters and money. A's base share is A's strength out of both candidates' strength.</td></tr>
-        <tr><td>2. Issue fit</td><td>The seat's average voter sits on a scale from −2 (progressive) to +2 (conservative), set by its lean. For each candidate the model averages how far their stances are from that voter. Every point closer than the opponent is worth 3 points of vote share.</td></tr>
-        <tr><td>3. Incumbency</td><td>An incumbent gets +3 in a House race and +2 in a Senate race, since name recognition matters more in smaller races.</td></tr>
-        <tr><td>4. Money</td><td>Each time a candidate doubles the other's fundraising, they gain 1.5 points, capped at 4. Doubling matters, not raw dollars, because money has diminishing returns.</td></tr>
-        <tr><td>5. Election-day noise</td><td>Each of the 2,000 simulated elections adds a random swing (about ±4 points in the House, ±5 in the Senate) for things no model sees, like turnout, weather and late news.</td></tr>
-      </tbody>
-    </table>
-    <p class="note" style="margin-top:18px">Partisan lean works like the Cook Partisan Voting Index. D+5 means the seat votes about 5 points more Democratic than the country as a whole. Next up is the presidential race and the Electoral College.</p>
-  </section>
-
-  <footer><span><a href="../">← Back to projects</a></span><span>Built by Aiden Huff · Dec 2026</span></footer>
+  <footer><a class="back" href="../">← aiden's projects</a><span>The Rerun · built by Aiden Huff · Dec 2026</span></footer>
 </div>
+<div class="tip" id="tip"></div>
 
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
 <script>
-const ISSUES = ['Economy and taxes','Healthcare','Environment and energy','Immigration','Education'];
-const DEFAULTS = [
-  {key:'a', name:'Candidate A', party:'D', inc:false, money:1000, stances:[-1,-1,-1,-1,-1]},
-  {key:'b', name:'Candidate B', party:'R', inc:false, money:1000, stances:[1,1,1,1,1]}
+(function(){
+"use strict";
+/* ---------- year setup ---------- */
+const ISSUE_INFO = {
+  econ:{n:"Economy", ends:["tax the rich, spend more","cut taxes and regulation"]},
+  health:{n:"Health care", ends:["government coverage","private market"]},
+  energy:{n:"Energy", ends:["clean energy push","drill more"]},
+  foreign:{n:"Foreign policy", ends:["pull back, diplomacy","hawkish"]},
+  terror:{n:"Terrorism", ends:["civil liberties first","security first"]},
+  deficit:{n:"Budget deficit", ends:["spend now","cut spending"]},
+  immig:{n:"Immigration", ends:["path to citizenship","strict enforcement"]},
+  guns:{n:"Gun policy", ends:["stricter gun laws","protect gun rights"]},
+  court:{n:"Supreme Court", ends:["liberal justices","conservative justices"]},
+  covid:{n:"Coronavirus", ends:["stricter health rules","reopen fast"]},
+  crime:{n:"Violent crime", ends:["reform policing","tough on crime"]},
+  abortion:{n:"Abortion", ends:["protect access","restrict it"]},
+  educ:{n:"Education", ends:["public schools, cheaper college","school choice"]},
+  other:{n:"Other", ends:["",""]}
+};
+// w = weight in the model, why = what was going on, D/R = rough read of the real campaigns (-2 very liberal .. +2 very conservative)
+const YEARS = {
+  2008:{D:"Barack Obama",R:"John McCain",issues:[
+    {k:"econ",n:"Economy",w:.32,why:"Financial crisis. 87% of voters called it very important (Pew).",D:-1,R:1},
+    {k:"energy",n:"Energy and gas prices",w:.20,why:"Gas prices surged that summer. 77% called energy very important in August (Pew).",D:-1,R:1.3},
+    {k:"foreign",n:"Iraq war",w:.18,why:"Obama ran on ending it. McCain backed the surge.",D:-1.3,R:1.5},
+    {k:"health",n:"Health care",w:.16,why:"Rising costs and the uninsured.",D:-1.2,R:.9},
+    {k:"terror",n:"Terrorism",w:.14,why:"72% called it very important in August (Pew).",D:-.6,R:1.3}]},
+  2012:{D:"Barack Obama",R:"Mitt Romney",issues:[
+    {k:"econ",n:"Economy and jobs",w:.32,why:"87% said the economy and 83% said jobs were very important (Pew).",D:-1,R:1.2},
+    {k:"health",n:"Health care (the ACA)",w:.22,why:"Romney promised to repeal Obamacare.",D:-1.3,R:1.4},
+    {k:"deficit",n:"Budget deficit",w:.18,why:"The debt ceiling fights of 2011 kept it in the news.",D:-.8,R:1.3},
+    {k:"foreign",n:"Terrorism and foreign policy",w:.14,why:"60% called terrorism very important, down from 2008 (Pew).",D:-.6,R:1},
+    {k:"energy",n:"Energy",w:.14,why:"55% called it very important, way down from 2008 (Pew).",D:-.9,R:1.2}]},
+  2016:{D:"Hillary Clinton",R:"Donald Trump",issues:[
+    {k:"econ",n:"Economy and trade",w:.28,why:"84% called the economy very important (Pew).",D:-1.1,R:.8},
+    {k:"terror",n:"Terrorism",w:.22,why:"80% called it very important after attacks in Paris and San Bernardino (Pew).",D:-.4,R:1.6},
+    {k:"immig",n:"Immigration",w:.18,why:"Trump's border wall was the center of his campaign.",D:-1.2,R:1.8},
+    {k:"health",n:"Health care",w:.17,why:"ACA premiums were jumping in a lot of states.",D:-1.2,R:1.3},
+    {k:"guns",n:"Gun policy",w:.15,why:"Came up after the Orlando nightclub shooting that June.",D:-1.4,R:1.5}]},
+  2020:{D:"Joe Biden",R:"Donald Trump",issues:[
+    {k:"econ",n:"Economy",w:.26,why:"79% called it very important, the top issue (Pew).",D:-1.1,R:1},
+    {k:"health",n:"Health care",w:.22,why:"The top issue for Biden supporters (Pew).",D:-1.1,R:1.1},
+    {k:"covid",n:"Coronavirus",w:.20,why:"The pandemic split voters by party more than almost anything (Pew).",D:-1.4,R:1.5},
+    {k:"court",n:"Supreme Court",w:.16,why:"Justice Ginsburg died in September. Barrett was confirmed a week before the election.",D:-1.2,R:1.5},
+    {k:"crime",n:"Violent crime",w:.16,why:"A top issue for Trump supporters after the summer protests (Pew).",D:-.5,R:1.6}]},
+  2024:{D:"Kamala Harris",R:"Donald Trump",issues:[
+    {k:"econ",n:"Economy and inflation",w:.28,why:"81% called it very important (Pew). Gallup's 'extremely important' reading was the highest since 2008.",D:-1,R:1.1},
+    {k:"immig",n:"Immigration",w:.20,why:"82% of Trump supporters called it very important, up 21 points from 2020 (Pew).",D:-.7,R:1.9},
+    {k:"health",n:"Health care",w:.17,why:"76% of Harris supporters called it very important (Pew).",D:-1.1,R:.8},
+    {k:"abortion",n:"Abortion",w:.13,why:"The first presidential race after Roe v. Wade was overturned.",D:-1.6,R:.8},
+    {k:"court",n:"Supreme Court",w:.12,why:"73% of Harris supporters called appointments very important (Pew).",D:-1.2,R:1.4},
+    {k:"foreign",n:"Foreign policy",w:.10,why:"The wars in Ukraine and Gaza.",D:-.6,R:.9}]}
+};
+/* ---------- policy library for the text box ---------- */
+const LIB = [
+  {re:/(tax(es)?|taxing) (on )?(the )?(rich|wealthy|billionaires|millionaires|top earners)|wealth tax|millionaire/i,k:"econ",d:-1,l:"Tax the top earners",t:"Raise taxes on the highest earners and use the money for middle-class tax relief."},
+  {re:/tax cut|cut(ting)? taxes|lower taxes|no tax on tips/i,k:"econ",d:1,l:"Tax cuts",t:"Cut income taxes, with the biggest relief going to families and small businesses."},
+  {re:/minimum wage|living wage/i,k:"econ",d:-1,p:.3,l:"Higher minimum wage",t:"Raise the federal minimum wage in steps over several years."},
+  {re:/tariff|trade deal|bad trade|china trade/i,k:"econ",d:1,l:"Tariffs",t:"Put tariffs on imports to protect American manufacturing."},
+  {re:/deregulat|red tape|fewer regulations|cut regulations/i,k:"econ",d:1,l:"Cut regulations",t:"Cut federal regulations that slow down business and construction."},
+  {re:/union/i,k:"econ",d:-1,l:"Union rights",t:"Make it easier for workers to form unions."},
+  {re:/inflation|grocer|cost of living|(?<!drug )prices/i,k:"econ",d:0,p:.4,l:"Lower prices",t:"Go after rising prices, starting with groceries, rent and energy bills."},
+  {re:/housing|rent|home ?buyers?/i,k:"econ",d:0,p:.3,l:"More housing",t:"Build more housing and help first-time buyers with down payments."},
+  {re:/jobs|manufactur|factor(y|ies)/i,k:"econ",d:0,p:.3,l:"Manufacturing jobs",t:"Bring manufacturing jobs back with incentives to build factories in the U.S."},
+  {re:/infrastructure|roads|bridges|rail|transit/i,k:"econ",d:-.5,p:.3,l:"Infrastructure",t:"Rebuild roads, bridges, rail and water systems."},
+  {re:/universal basic income|\bubi\b/i,k:"econ",d:-1.5,l:"Basic income",t:"Send every adult a monthly check, no strings attached."},
+  {re:/student (loan|debt)|free college|tuition|college debt/i,k:"educ",d:-1,l:"Cheaper college",t:"Cut the cost of college through debt relief and cheaper public tuition."},
+  {re:/school choice|voucher|charter school/i,k:"educ",d:1,l:"School choice",t:"Let public school money follow students to charter and private schools."},
+  {re:/teacher/i,k:"educ",d:-.5,p:.2,l:"Pay teachers more",t:"Raise teacher pay with federal grants to schools."},
+  {re:/medicare for all|single[- ]?payer|universal health|government[- ]run health/i,k:"health",d:-2,l:"Medicare for All",t:"Replace private insurance with one government health plan that covers everyone."},
+  {re:/public option/i,k:"health",d:-1,l:"Public option",t:"Let anyone buy into a government health plan alongside private insurance."},
+  {re:/repeal (obamacare|the aca|aca)|end obamacare/i,k:"health",d:1.5,l:"Repeal Obamacare",t:"Repeal the Affordable Care Act and replace it with state-run, market-based plans."},
+  {re:/drug prices|prescription|insulin/i,k:"health",d:-.5,p:.4,l:"Cheaper prescriptions",t:"Lower prescription drug prices by letting Medicare negotiate with drug companies."},
+  {re:/pre-?existing|protect (obamacare|the aca)/i,k:"health",d:-1,p:.3,l:"Protect pre-existing conditions",t:"Keep insurers from denying coverage for pre-existing conditions."},
+  {re:/climate|carbon|emission|green new deal|renewable|solar|wind power|electric (car|vehicle)|\bevs?\b/i,k:"energy",d:-1,l:"Clean energy",t:"Speed up the switch to clean energy with tax credits for solar, wind and electric cars."},
+  {re:/drill|oil|natural gas|fracking|pipeline|coal|energy independence/i,k:"energy",d:1,l:"More drilling",t:"Expand oil and gas drilling to bring energy prices down."},
+  {re:/nuclear/i,k:"energy",d:0,p:.2,l:"Nuclear power",t:"Build a new generation of nuclear plants for reliable clean power."},
+  {re:/end the war|bring (the )?troops home|withdraw|stay out of (foreign )?wars/i,k:"foreign",d:-1,l:"Bring troops home",t:"Wind down overseas wars and bring troops home."},
+  {re:/military|defense spending|stronger army|navy/i,k:"foreign",d:1,l:"Bigger military",t:"Raise defense spending and rebuild the military."},
+  {re:/diplomacy|allies|alliances/i,k:"foreign",d:-.5,l:"Diplomacy first",t:"Lead with diplomacy and work closely with allies."},
+  {re:/ukraine/i,k:"foreign",d:-.5,l:"Back Ukraine",t:"Keep sending aid to Ukraine."},
+  {re:/terror|isis|al[- ]?qaeda/i,k:"terror",d:1,l:"Crush terror groups",t:"Go after terrorist groups overseas and tighten security at home."},
+  {re:/privacy|surveillance|civil libert/i,k:"terror",d:-1,l:"Privacy rights",t:"Limit government surveillance of Americans."},
+  {re:/border wall|secure the border|border security|deport|illegal immigra/i,k:"immig",d:1.5,l:"Secure the border",t:"Finish the border wall, add border agents and deport people here illegally."},
+  {re:/path(way)? to citizenship|dreamers|daca|amnesty/i,k:"immig",d:-1.5,l:"Path to citizenship",t:"Give undocumented immigrants who've been here for years a path to citizenship."},
+  {re:/legal immigration|work visa|visas/i,k:"immig",d:-.5,l:"More legal immigration",t:"Expand legal immigration and work visas for jobs that need workers."},
+  {re:/background check/i,k:"guns",d:-1,p:.3,l:"Background checks",t:"Require background checks on every gun sale."},
+  {re:/assault weapon|gun control|ban guns|red flag/i,k:"guns",d:-1.5,l:"Gun control",t:"Ban assault-style weapons and pass red flag laws."},
+  {re:/second amendment|\b2a\b|gun rights|concealed carry/i,k:"guns",d:1.5,l:"Gun rights",t:"Protect Second Amendment rights and allow concealed carry across state lines."},
+  {re:/(conservative|originalist) (judges|justices)/i,k:"court",d:1,l:"Conservative judges",t:"Appoint conservative judges who read the Constitution as written."},
+  {re:/(liberal|progressive) (judges|justices)|expand the court|court term limits|pack the court/i,k:"court",d:-1,l:"Change the Court",t:"Appoint liberal justices and push for Supreme Court term limits."},
+  {re:/covid|mask|lockdown|vaccine mandate|social distanc/i,k:"covid",d:-1,l:"Stricter COVID rules",t:"Follow the health experts with mask rules and a national testing plan."},
+  {re:/reopen|no lockdown|no mask/i,k:"covid",d:1,l:"Reopen everything",t:"Reopen schools and businesses and end mask mandates."},
+  {re:/defund|police reform|criminal justice reform|bail reform/i,k:"crime",d:-1,l:"Police reform",t:"Reform policing and cut prison sentences for nonviolent crimes."},
+  {re:/tough on crime|more police|back the blue|law and order/i,k:"crime",d:1,l:"Tough on crime",t:"Hire more police and push for tougher sentences for violent crime."},
+  {re:/pro-?choice|abortion rights|\broe\b|reproductive/i,k:"abortion",d:-1.5,l:"Protect abortion rights",t:"Write the protections of Roe v. Wade into federal law."},
+  {re:/pro-?life|ban abortion|abortion ban|heartbeat/i,k:"abortion",d:1.5,l:"Restrict abortion",t:"Pass a national limit on abortion with exceptions."},
+  {re:/balanced budget|cut spending|national debt|deficit|waste/i,k:"deficit",d:1,l:"Cut spending",t:"Cut federal spending and balance the budget."},
+  {re:/term limits|ban (congressional )?stock trading|get money out|campaign finance/i,k:"other",d:0,p:.3,l:"Clean up Congress",t:"Ban stock trading by members of Congress and push for term limits."},
+  {re:/veteran/i,k:"other",d:0,p:.2,l:"Veterans",t:"Expand health care and job programs for veterans."},
+  {re:/social security|medicare cuts|protect medicare/i,k:"other",d:-.3,p:.3,l:"Protect Social Security",t:"Protect Social Security and Medicare from cuts."}
 ];
-const $ = id => document.getElementById(id);
-const fmtLean = v => v === 0 ? 'Even' : (v > 0 ? 'D+' + v : 'R+' + (-v));
-const fmtNat = v => v === 0 ? 'Neutral' : (v > 0 ? 'Dem +' + v : 'Rep +' + (-v));
-const stanceWord = v => ['Very progressive','Progressive','Moderate','Conservative','Very conservative'][v + 2];
+const K = 0.035, EXTRA_W = 0.06;
 
-function candHTML(c){
-  let s = `<div class="panel cand ${c.key}">
-    <div class="field"><label>Name</label><input type="text" id="${c.key}_name" value="${c.name}"></div>
-    <div class="grid2" style="gap:12px">
-      <div class="field"><label>Party</label><select id="${c.key}_party">
-        <option value="D"${c.party==='D'?' selected':''}>Democrat</option>
-        <option value="R"${c.party==='R'?' selected':''}>Republican</option>
-        <option value="I"${c.party==='I'?' selected':''}>Independent</option></select></div>
-      <div class="field"><label>Money raised ($ thousands)</label><input type="number" min="0" step="50" id="${c.key}_money" value="${c.money}"></div>
-    </div>
-    <div class="field checkrow"><input type="checkbox" id="${c.key}_inc"><label for="${c.key}_inc" style="margin:0">Incumbent</label></div>`;
-  ISSUES.forEach((iss,i)=>{
-    s += `<div class="field"><label>${iss} <span class="val" id="${c.key}_v${i}"></span></label>
-      <input type="range" min="-2" max="2" step="1" id="${c.key}_s${i}" value="${c.stances[i]}">
-      <div class="stance-scale"><span>Progressive</span><span>Conservative</span></div></div>`;
-  });
-  return s + '</div>';
-}
-$('cands').innerHTML = DEFAULTS.map(candHTML).join('');
+/* ---------- state ---------- */
+let RES, TOPO, YI=4, YEAR=2024, mode="sim", detail="states", selState=null, selCounty=null;
+const cand = {D:{}, R:{}};
+let sim = null;
+const fmtPct = x => (x*100).toFixed(1)+"%";
+const mStr = m => m===0?"Even":(m>0?"D +":"R +")+Math.abs(m*100).toFixed(1);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const voterPos = s => clamp((0.5-s)*6.5,-2,2);
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function Phi(z){const t=1/(1+.2316419*Math.abs(z));const d=.3989423*Math.exp(-z*z/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+const color = m => d3.interpolateRdBu(clamp(0.5+m*1.15,0.04,0.96));
+const shiftColor = m => d3.interpolatePuOr(clamp(0.5-m*4,0.05,0.95));
 
-function read(k){
-  return {
-    name: $(k+'_name').value.trim() || (k==='a'?'Candidate A':'Candidate B'),
-    party: $(k+'_party').value,
-    inc: $(k+'_inc').checked,
-    money: Math.max(0, +$(k+'_money').value || 0),
-    stances: ISSUES.map((_,i)=> +$(k+'_s'+i).value)
-  };
-}
-function strength(p, lean, nat){
-  if (p === 'D') return 50 + lean + nat;
-  if (p === 'R') return 50 - lean - nat;
-  return 38;
-}
-function normal(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
-const r1 = x => Math.round(x*10)/10;
-const signed = x => (x>0?'+':'') + r1(x).toFixed(1);
-
-function model(){
-  const lean = +$('lean').value, nat = +$('nat').value, senate = $('chamber').value === 'senate';
-  const A = read('a'), B = read('b');
-  const sA = Math.max(1, strength(A.party, lean, nat)), sB = Math.max(1, strength(B.party, lean, nat));
-  const base = 100 * sA / (sA + sB);
-  const voter = Math.max(-2, Math.min(2, -lean / 12.5));
-  const dist = c => c.stances.reduce((t,s)=>t+Math.abs(s - voter),0) / ISSUES.length;
-  const dA = dist(A), dB = dist(B);
-  const fit = 3 * (dB - dA);
-  const incPts = senate ? 2 : 3;
-  const inc = (A.inc ? incPts : 0) - (B.inc ? incPts : 0);
-  const ratio = (A.money + 1) / (B.money + 1);
-  const money = Math.max(-4, Math.min(4, 1.5 * Math.log2(ratio)));
-  const share = Math.max(1, Math.min(99, base + fit + inc + money));
-  return {A,B,lean,nat,senate,voter,dA,dB,base,fit,inc,money,share, sd: senate ? 5 : 4};
-}
-
-function render(m, wins){
-  $('thA').textContent = m.A.name + "'s share";
-  $('barA').style.width = m.share + '%'; $('barB').style.width = (100 - m.share) + '%';
-  $('shareA').textContent = m.A.name + ' ' + r1(m.share) + '%';
-  $('shareB').textContent = m.B.name + ' ' + r1(100 - m.share) + '%';
-  $('expA').textContent = r1(m.share) + '%';
-  const rows = [
-    ['1. Party strength', `${m.A.name} (${m.A.party}) vs ${m.B.name} (${m.B.party}) in a seat rated ${fmtLean(m.lean)}, national mood ${fmtNat(m.nat)}`, r1(m.base).toFixed(1)],
-    ['2. Issue fit', `Average voter sits at ${r1(m.voter)}. ${m.A.name} is ${r1(m.dA)} away on average, ${m.B.name} is ${r1(m.dB)} away`, signed(m.fit)],
-    ['3. Incumbency', m.inc === 0 ? 'No incumbent advantage either way' : `${m.inc>0?m.A.name:m.B.name} is the incumbent`, signed(m.inc)],
-    ['4. Money', `$${m.A.money}k vs $${m.B.money}k raised`, signed(m.money)],
-    ['= Expected share', 'Before election-day noise', r1(m.share).toFixed(1) + '%']
-  ];
-  $('steps').innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('');
-  if (wins !== undefined) {
-    const p = Math.round(wins / 20);
-    $('winA').textContent = p + '%';
-    $('winNote').textContent = `${m.A.name} won ${wins.toLocaleString()} of 2,000 simulated elections`;
-    $('headline').textContent = p >= 50 ? `${m.A.name} is favored` : `${m.B.name} is favored`;
-    if (p > 40 && p < 60) $('headline').textContent = 'Toss-up';
+function initCands(){
+  const Y=YEARS[YEAR];
+  for(const p of ["D","R"]){
+    cand[p]={name:Y[p],pos:{},strength:0,text:cand[p].keep?cand[p].text:"",policies:[],extended:false};
+    for(const is of Y.issues) cand[p].pos[is.k]=is[p];
   }
 }
-
-function update(){
-  $('leanVal').textContent = fmtLean(+$('lean').value);
-  $('natVal').textContent = fmtNat(+$('nat').value);
-  ['a','b'].forEach(k => ISSUES.forEach((_,i)=> $(k+'_v'+i).textContent = stanceWord(+$(k+'_s'+i).value)));
-  render(model());
+function parsePolicies(text){
+  const parts = text.split(/[\n.;!?]+|,(?![^(]*\))/).map(s=>s.trim()).filter(s=>s.length>2);
+  const out=[], miss=[];
+  for(const s of parts){
+    let hit=false;
+    for(const L of LIB){ if(L.re.test(s) && !out.some(o=>o.L===L)){ out.push({L,src:s}); hit=true; } else if(L.re.test(s)) hit=true; }
+    if(!hit) miss.push(s);
+  }
+  return {out,miss};
 }
+function effPositions(p){
+  const Y=YEARS[YEAR], pos={}, extra={}; let pop=0;
+  for(const is of Y.issues) pos[is.k]=cand[p].pos[is.k];
+  for(const {L} of cand[p].policies){
+    if(L.k in pos) pos[L.k]=clamp(pos[L.k]+L.d*0.5,-2,2);
+    else extra[L.k]=(extra[L.k]||0)+L.d*0.5;
+    pop+= (L.p||0);
+  }
+  return {pos,extra,pop:Math.min(pop,1.5)};
+}
+/* ---------- simulation ---------- */
 function run(){
-  const m = model(); let wins = 0;
-  for (let i = 0; i < 2000; i++) if (m.share + normal() * m.sd > 50) wins++;
-  render(m, wins);
+  const Y=YEARS[YEAR], iss=Y.issues;
+  const eD=effPositions("D"), eR=effPositions("R");
+  const extraKeys=[...new Set([...Object.keys(eD.extra),...Object.keys(eR.extra)])];
+  const mood=+document.getElementById("mood").value/200;
+  const str=(cand.D.strength-cand.R.strength)*0.005;
+  const pop=(eD.pop-eR.pop)*0.004;
+  function parts(s0){
+    const v=voterPos(s0); let fu=0, fd=0;
+    for(const is of iss){
+      fu+=is.w*(Math.abs(eR.pos[is.k]-v)-Math.abs(eD.pos[is.k]-v));
+      fd+=is.w*(Math.abs(is.R-v)-Math.abs(is.D-v));
+    }
+    for(const k of extraKeys){
+      const dD=-1+(eD.extra[k]||0), dR=1+(eR.extra[k]||0);
+      fu+=EXTRA_W*(Math.abs(dR-v)-Math.abs(dD-v)); fd+=EXTRA_W*(Math.abs(1-v)-Math.abs(-1-v));
+    }
+    return {v, fit:K*(fu-fd), mood, str, pop};
+  }
+  const counties={}, states={};
+  for(const sid in RES.states) states[sid]={W:0,S:0,real:0};
+  for(const f in RES.counties){
+    const r=RES.counties[f], d=r[2*YI], rr=r[2*YI+1], w=d+rr; if(!w) continue;
+    const s0=d/w, P=parts(s0), s=clamp(s0+P.fit+P.mood+P.str+P.pop,.02,.98);
+    counties[f]={s0,s,w,P};
+    const st=states[f.slice(0,2)]; if(st){st.W+=w;st.S+=w*s;st.real+=w*s0;}
+  }
+  for(const sid in RES.states){
+    const st=states[sid], t=RES.states[sid].t;
+    if(sid==="02"||!st.W){ const w=t[2*YI]+t[2*YI+1], s0=t[2*YI]/w, P=parts(s0); st.W=w; st.real=s0*w; st.S=clamp(s0+P.fit+P.mood+P.str+P.pop,.02,.98)*w; st.P=P; }
+    st.s=st.S/st.W; st.s0=st.real/st.W; st.ev=RES.states[sid].ev[YI];
+  }
+  // Monte Carlo
+  const N=2000, sids=Object.keys(states); let dW=0,tie=0; const stW={};
+  sids.forEach(s=>stW[s]=0);
+  for(let i=0;i<N;i++){
+    const nat=randn()*0.025; let ev=0;
+    for(const s of sids){ if(states[s].s+nat+randn()*0.02>0.5){ev+=states[s].ev;stW[s]++;} }
+    if(ev>=270)dW++; else if(ev===269)tie++;
+  }
+  sids.forEach(s=>states[s].pD=stW[s]/N);
+  let evD=0,evD0=0,vD=0,vW=0,vD0=0;
+  for(const s of sids){const st=states[s]; if(st.s>.5)evD+=st.ev; if(st.s0>.5)evD0+=st.ev; vD+=st.S; vW+=st.W; vD0+=st.real;}
+  sim={counties,states,evD,evD0,pD:dW/N,pTie:tie/N,popD:vD/vW,popD0:vD0/vW};
 }
-
-document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', update));
-$('preset').addEventListener('change', e => { $('lean').value = e.target.value; update(); });
-$('run').addEventListener('click', run);
-update(); run();
+/* ---------- map ---------- */
+let svg,gAll,cPaths,stPaths,selPath,pathGen,zoom,stateFeat={},countyFeat={};
+function buildMap(){
+  const box=document.getElementById("mapbox"); box.innerHTML="";
+  svg=d3.select(box).append("svg").attr("id","map").attr("viewBox","0 0 975 610");
+  gAll=svg.append("g");
+  pathGen=d3.geoPath();
+  const cf=topojson.feature(TOPO,TOPO.objects.counties).features.filter(f=>RES.states[f.id.slice(0,2)]);
+  const sf=topojson.feature(TOPO,TOPO.objects.states).features.filter(f=>RES.states[f.id]);
+  sf.forEach(f=>stateFeat[f.id]=f); cf.forEach(f=>countyFeat[f.id]=f);
+  cPaths=gAll.append("g").selectAll("path").data(cf).join("path").attr("class","c").attr("d",pathGen)
+    .on("mousemove",(e,f)=>tipCounty(e,f)).on("mouseleave",hideTip)
+    .on("click",(e,f)=>{ if(selState===f.id.slice(0,2)) pickCounty(f.id); else pickState(f.id.slice(0,2)); });
+  gAll.append("path").datum(topojson.mesh(TOPO,TOPO.objects.states,(a,b)=>a!==b)).attr("class","s").attr("d",pathGen);
+  stPaths=gAll.append("g").selectAll("path").data(sf).join("path").attr("class","st").attr("d",pathGen)
+    .on("mousemove",(e,f)=>tipState(e,f.id)).on("mouseleave",hideTip).on("click",(e,f)=>pickState(f.id));
+  selPath=gAll.append("path").attr("class","sel");
+  zoom=d3.zoom().scaleExtent([1,40]).on("zoom",e=>{gAll.attr("transform",e.transform); gAll.selectAll(".s").attr("stroke-width",0.9/e.transform.k); selPath.attr("stroke-width",1.6/e.transform.k); cPaths.attr("stroke-width",0.25/e.transform.k);});
+  svg.call(zoom).on("wheel.zoom",null).on("dblclick.zoom",null);
+}
+function valFor(s,s0){ return mode==="real"? color(2*s0-1) : mode==="shift"? shiftColor(s-s0) : color(2*s-1); }
+function paint(){
+  const showC = detail==="counties"||selState;
+  d3.select("#map").classed("showc",!!showC);
+  cPaths.attr("fill",f=>{
+    const sid=f.id.slice(0,2), c=sim.counties[f.id], st=sim.states[sid];
+    let fill;
+    if(!showC || sid==="02" || !c) fill=valFor(st.s,st.s0);
+    else fill=valFor(c.s,c.s0);
+    return fill;
+  }).attr("opacity",f=>selState && f.id.slice(0,2)!==selState?0.28:1);
+  stPaths.style("display",selState?"none":null);
+  if(selState){ const others=stPaths; }
+  selPath.attr("d", selCounty&&countyFeat[selCounty]? pathGen(countyFeat[selCounty]) : selState? pathGen(stateFeat[selState]) : null);
+  const g=document.getElementById("grad");
+  if(mode==="shift"){ g.style.background=`linear-gradient(90deg,${shiftColor(-.12)},${shiftColor(0)},${shiftColor(.12)})`; document.getElementById("lg-l").textContent="moved R 12"; document.getElementById("lg-r").textContent="moved D 12"; }
+  else { g.style.background=`linear-gradient(90deg,${color(-.4)},${color(-.15)},${color(0)},${color(.15)},${color(.4)})`; document.getElementById("lg-l").textContent="R +40"; document.getElementById("lg-r").textContent="D +40"; }
+  document.getElementById("lg-note").textContent = selState? "click a county for details" : "click a state to zoom in";
+}
+function zoomTo(feat){
+  const [[x0,y0],[x1,y1]]=pathGen.bounds(feat), k=Math.min(30,0.88/Math.max((x1-x0)/975,(y1-y0)/610));
+  const t=d3.zoomIdentity.translate(975/2,610/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
+  svg.transition().duration(650).call(zoom.transform,t);
+}
+function pickState(sid){ selState=sid; selCounty=null; zoomTo(stateFeat[sid]); document.getElementById("up").style.display=""; refresh(); }
+function pickCounty(f){ const sid=f.slice(0,2); if(selState!==sid){selState=sid; zoomTo(stateFeat[sid]); document.getElementById("up").style.display="";} selCounty=f; refresh(); }
+function goUS(){ selState=null; selCounty=null; svg.transition().duration(650).call(zoom.transform,d3.zoomIdentity); document.getElementById("up").style.display="none"; refresh(); }
+/* ---------- tooltips ---------- */
+const tip=document.getElementById("tip");
+function showTip(e,html){ tip.innerHTML=html; tip.style.display="block"; const x=Math.min(e.clientX+14,innerWidth-250); tip.style.left=x+"px"; tip.style.top=(e.clientY+14)+"px"; }
+function hideTip(){ tip.style.display="none"; }
+function line(s,s0){ return `Your sim <b class="${s>.5?'dtx':'rtx'}" style="font-size:14px">${mStr(2*s-1)}</b><br>Real <span class="${s0>.5?'dtx':'rtx'}">${mStr(2*s0-1)}</span>`; }
+function tipState(e,sid){ const st=sim.states[sid]; showTip(e,`<b>${RES.states[sid].n}</b> · ${st.ev} EV<br>${line(st.s,st.s0)}`); }
+function tipCounty(e,f){ const sid=f.id.slice(0,2); if(!selState&&detail==="states") return tipState(e,sid); const c=sim.counties[f.id]; if(!c) return tipState(e,sid);
+  showTip(e,`<b>${f.properties.name}, ${RES.states[sid].a}</b><br>${line(c.s,c.s0)}`); }
+/* ---------- side panel ---------- */
+function nm(p){ return cand[p].name||(p==="D"?"Democrat":"Republican"); }
+function last(n){ const parts=n.trim().split(/\s+/); return parts[parts.length-1]; }
+function side(){
+  const el=document.getElementById("side"), Y=YEARS[YEAR];
+  if(selCounty && sim.counties[selCounty]) return sideCounty(el);
+  if(selState) return sideState(el);
+  const s=sim, evR=538-s.evD;
+  const flips=Object.entries(s.states).filter(([k,v])=>(v.s>.5)!==(v.s0>.5)).sort((a,b)=>b[1].ev-a[1].ev);
+  el.innerHTML=`<div class="kicker">${YEAR} · Your simulation</div>
+   <div class="big"><span class="d">${last(nm("D"))} ${s.evD}</span> · <span class="r">${last(nm("R"))} ${evR}</span></div>
+   <div class="evbar"><i style="width:${s.evD/538*100}%;background:var(--D)"></i><i style="flex:1;background:var(--R)"></i><span class="mid"></span></div>
+   <div class="evlab"><span>${s.evD} electoral votes</span><span>270 to win</span><span>${evR}</span></div>
+   <div class="stats">
+     <div><div class="k">${last(nm("D"))} win chance</div><div class="v dtx">${Math.round(s.pD*100)}%</div></div>
+     <div><div class="k">${last(nm("R"))} win chance</div><div class="v rtx">${Math.round((1-s.pD-s.pTie)*100)}%</div></div>
+     <div><div class="k">Popular vote, sim</div><div class="v">${fmtPct(s.popD)} · ${fmtPct(1-s.popD)}</div></div>
+     <div><div class="k">Really happened</div><div class="v">${s.evD0} · ${538-s.evD0} EV</div></div>
+   </div>
+   <h3>${flips.length? flips.length+" state"+(flips.length>1?"s":"")+" flipped from the real result" : "No states flipped yet"}</h3>
+   <div class="flips">${flips.length? flips.map(([k,v])=>`<span class="tag ${v.s>.5?'dtx':'rtx'}" data-s="${k}">${RES.states[k].a} → ${v.s>.5?'D':'R'}</span>`).join("") : "Change a candidate below, nudge the national mood, or type in some policies and watch states move."}</div>
+   <p class="fine" style="margin-top:14px">${s.pTie>0.004?"Chance of a 269 to 269 tie, "+Math.round(s.pTie*1000)/10+"%. ":""}Win chances come from 2,000 reruns with polling-sized errors.</p>
+   <h3 style="margin-top:14px">Closest states</h3>${closeTable()}`;
+  el.querySelectorAll("[data-s]").forEach(t=>t.onclick=()=>pickState(t.dataset.s));
+}
+function closeTable(){
+  const rows=Object.entries(sim.states).sort((a,b)=>Math.abs(a[1].s-.5)-Math.abs(b[1].s-.5)).slice(0,8);
+  return `<table><tr><th>State</th><th style="text-align:right">EV</th><th style="text-align:right">Sim</th><th style="text-align:right">Real</th></tr>${rows.map(([k,v])=>`<tr class="click" data-s="${k}"><td>${RES.states[k].n}</td><td class="n">${v.ev}</td><td class="n ${v.s>.5?'dtx':'rtx'}">${mStr(2*v.s-1)}</td><td class="n">${mStr(2*v.s0-1)}</td></tr>`).join("")}</table>`;
+}
+function sideState(el){
+  const st=sim.states[selState], S=RES.states[selState];
+  const cs=Object.entries(sim.counties).filter(([f])=>f.slice(0,2)===selState);
+  const flips=cs.filter(([f,c])=>(c.s>.5)!==(c.s0>.5));
+  const big=cs.sort((a,b)=>b[1].w-a[1].w).slice(0,10);
+  const dCount=cs.filter(([f,c])=>c.s>.5).length;
+  el.innerHTML=`<div class="kicker">${YEAR} · ${st.ev} electoral votes</div>
+   <div class="big" style="font-size:40px">${S.n}</div>
+   <div class="evbar"><i style="width:${st.s*100}%;background:var(--D)"></i><i style="flex:1;background:var(--R)"></i><span class="mid"></span></div>
+   <div class="evlab"><span class="dtx">${last(nm("D"))} ${fmtPct(st.s)}</span><span class="rtx">${last(nm("R"))} ${fmtPct(1-st.s)}</span></div>
+   <div class="stats">
+     <div><div class="k">Your sim</div><div class="v ${st.s>.5?'dtx':'rtx'}">${mStr(2*st.s-1)}</div></div>
+     <div><div class="k">Real result</div><div class="v ${st.s0>.5?'dtx':'rtx'}">${mStr(2*st.s0-1)}</div></div>
+     <div><div class="k">${last(nm("D"))} win chance</div><div class="v">${Math.round(st.pD*100)}%</div></div>
+     <div><div class="k">Counties won, sim</div><div class="v">${selState==="02"?"statewide":`<span class="dtx">${dCount}</span> · <span class="rtx">${cs.length-dCount}</span>`}</div></div>
+   </div>
+   ${selState==="02"?'<p class="fine">Alaska reports by election district, not borough, so it runs as one unit.</p>':`
+   <h3>${flips.length?flips.length+" "+(flips.length>1?"counties":"county")+" flipped":"No counties flipped"}</h3>
+   <div class="flips">${flips.slice(0,30).map(([f,c])=>`<span class="tag ${c.s>.5?'dtx':'rtx'}" data-c="${f}">${countyFeat[f]?countyFeat[f].properties.name:f}</span>`).join("")}${flips.length>30?" and "+(flips.length-30)+" more":""}</div>
+   <h3 style="margin-top:14px">Biggest counties</h3>
+   <table><tr><th>County</th><th style="text-align:right">Sim</th><th style="text-align:right">Real</th></tr>${big.map(([f,c])=>`<tr class="click" data-c="${f}"><td>${countyFeat[f]?countyFeat[f].properties.name:f}</td><td class="n ${c.s>.5?'dtx':'rtx'}">${mStr(2*c.s-1)}</td><td class="n">${mStr(2*c.s0-1)}</td></tr>`).join("")}</table>`}`;
+  el.querySelectorAll("[data-c]").forEach(t=>t.onclick=()=>pickCounty(t.dataset.c));
+}
+function sideCounty(el){
+  const c=sim.counties[selCounty], sid=selCounty.slice(0,2), name=countyFeat[selCounty]?countyFeat[selCounty].properties.name:selCounty;
+  const pW=Phi((c.s-.5)/0.04), P=c.P;
+  const lean = c.P.v<-1.2?"very liberal":c.P.v<-0.4?"liberal":c.P.v<=0.4?"in the middle":c.P.v<=1.2?"conservative":"very conservative";
+  const pts=x=>(x>=0?"D +":"R +")+Math.abs(x*100).toFixed(1);
+  el.innerHTML=`<div class="kicker">${YEAR} · ${RES.states[sid].n}</div>
+   <div class="big" style="font-size:38px">${name}</div>
+   <div class="evbar"><i style="width:${c.s*100}%;background:var(--D)"></i><i style="flex:1;background:var(--R)"></i><span class="mid"></span></div>
+   <div class="evlab"><span class="dtx">${last(nm("D"))} ${fmtPct(c.s)}</span><span class="rtx">${last(nm("R"))} ${fmtPct(1-c.s)}</span></div>
+   <div class="stats">
+     <div><div class="k">Your sim</div><div class="v ${c.s>.5?'dtx':'rtx'}">${mStr(2*c.s-1)}</div></div>
+     <div><div class="k">Real result</div><div class="v ${c.s0>.5?'dtx':'rtx'}">${mStr(2*c.s0-1)}</div></div>
+     <div><div class="k">Two-party votes</div><div class="v">${c.w.toLocaleString()}</div></div>
+     <div><div class="k">${last(nm("D"))} win chance</div><div class="v">${Math.round(pW*100)}%</div></div>
+   </div>
+   <h3>Why it moved</h3>
+   <p class="fine" style="margin:0 0 4px">Based on how it really voted, the typical voter here sits ${lean}.</p>
+   <div class="why">
+     <div class="row"><span>Real ${YEAR} result</span><span>${mStr(2*c.s0-1)}</span></div>
+     <div class="row"><span>Candidates' positions vs real ones</span><span>${pts(2*P.fit)}</span></div>
+     <div class="row"><span>National mood</span><span>${pts(2*P.mood)}</span></div>
+     <div class="row"><span>Campaign strength</span><span>${pts(2*P.str)}</span></div>
+     <div class="row"><span>Popular extra policies</span><span>${pts(2*P.pop)}</span></div>
+     <div class="row" style="border-bottom:1px solid var(--ink)"><b>Your sim</b><b>${mStr(2*c.s-1)}</b></div>
+   </div>
+   <button class="btn ghost" id="backst">← Back to ${RES.states[sid].n}</button>`;
+  document.getElementById("backst").onclick=()=>{selCounty=null;refresh();};
+}
+/* ---------- candidate builder ---------- */
+function buildCands(){
+  const Y=YEARS[YEAR], el=document.getElementById("cands");
+  el.innerHTML=["D","R"].map(p=>`<div class="cand ${p}">
+     <div class="kicker">${p==="D"?"Democrat":"Republican"} · real nominee ${Y[p]}</div>
+     <input class="nm" data-p="${p}" value="${cand[p].name.replace(/"/g,"&quot;")}" aria-label="Candidate name">
+     <div class="inner">
+     ${Y.issues.map(is=>`<div class="iss"><div class="t"><span>${is.n}</span><span class="eff" id="eff-${p}-${is.k}"></span></div>
+        <div class="rng"><input type="range" min="-2" max="2" step="0.1" value="${cand[p].pos[is.k]}" data-p="${p}" data-k="${is.k}" aria-label="${is.n}"><span class="real" style="left:calc(${(is[p]+2)/4*100}% - 1px)"></span></div>
+        <div class="ends"><span>${ISSUE_INFO[is.k].ends[0]}</span><span>${ISSUE_INFO[is.k].ends[1]}</span></div></div>`).join("")}
+     <div class="iss"><div class="t"><span>Campaign strength</span><span class="eff" id="str-${p}">average</span></div>
+       <input type="range" min="-5" max="5" step="1" value="${cand[p].strength}" data-p="${p}" data-str="1" aria-label="Campaign strength">
+       <div class="ends"><span>gaffes, no money</span><span>great ads, great debates</span></div></div>
+     <h3 style="margin-top:16px">Other policies</h3>
+     <textarea data-p="${p}" placeholder="${p==="D"?"Like: lower drug prices, build more housing, background checks":"Like: secure the border, cut taxes, more oil drilling"}">${cand[p].text||""}</textarea>
+     <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" data-ext="${p}">Extend</button><span class="fine">Turns your notes into a full platform and adds it to the math.</span></div>
+     <div class="platform" id="plat-${p}"></div>
+     </div></div>`).join("");
+  el.querySelectorAll("input.nm").forEach(i=>i.oninput=()=>{cand[i.dataset.p].name=i.value; side();});
+  el.querySelectorAll("input[type=range]").forEach(i=>i.oninput=()=>{
+    const p=i.dataset.p; if(i.dataset.str){cand[p].strength=+i.value;} else cand[p].pos[i.dataset.k]=+i.value;
+    schedule(); });
+  el.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{cand[t.dataset.p].text=t.value;});
+  el.querySelectorAll("[data-ext]").forEach(b=>b.onclick=()=>extend(b.dataset.ext));
+  ["D","R"].forEach(p=>{ if(cand[p].policies.length) renderPlatform(p); });
+  labels();
+}
+function extend(p){
+  const {out,miss}=parsePolicies(cand[p].text||"");
+  cand[p].policies=out; cand[p].miss=miss; renderPlatform(p); schedule();
+}
+function renderPlatform(p){
+  const Y=YEARS[YEAR], el=document.getElementById("plat-"+p), out=cand[p].policies, miss=cand[p].miss||[];
+  if(!out.length && !miss.length){ el.innerHTML=""; return; }
+  const dir=d=>d<0?"more liberal":d>0?"more conservative":"neither side";
+  el.innerHTML=`<div class="kicker" style="margin-top:6px">${nm(p)}'s platform</div><ul style="padding-left:18px;margin:4px 0">
+   ${out.map(({L})=>{ const inYear=Y.issues.find(i=>i.k===L.k);
+     const eff = L.d===0? "" : `<span class="chip">${(inYear?inYear.n:ISSUE_INFO[L.k].n)} · ${dir(L.d)}</span>`;
+     return `<li><b>${L.l}.</b> ${L.t}${eff}${L.p?'<span class="chip">broadly popular</span>':""}</li>`; }).join("")}
+   ${miss.map(s=>`<li class="miss">"${s.replace(/</g,"&lt;")}" didn't match anything in the policy library, so it doesn't change the math.</li>`).join("")}</ul>`;
+}
+function labels(){
+  const lab=x=>Math.abs(x)<.15?"center":(x<0?"liberal ":"conservative ")+Math.abs(x).toFixed(1);
+  for(const p of ["D","R"]){ const e=effPositions(p);
+    for(const is of YEARS[YEAR].issues){ const el=document.getElementById(`eff-${p}-${is.k}`); if(el){ const base=cand[p].pos[is.k], eff=e.pos[is.k];
+      el.textContent = lab(eff) + (Math.abs(eff-base)>.01?" (with extras)":""); } }
+    const s=document.getElementById("str-"+p); if(s) s.textContent = cand[p].strength===0?"average":(cand[p].strength>0?"+":"")+cand[p].strength;
+  }
+  const m=+document.getElementById("mood").value; document.getElementById("moodv").textContent = m===0?"even":(m>0?"D +":"R +")+Math.abs(m)+" pts";
+}
+/* ---------- search ---------- */
+let index=[];
+function buildIndex(){
+  index=Object.keys(RES.states).map(s=>({t:RES.states[s].n,s, k:"state"}));
+  for(const f in countyFeat){ const sid=f.slice(0,2); if(sid==="02") continue; index.push({t:countyFeat[f].properties.name+", "+RES.states[sid].a, c:f, k:"county"}); }
+  const q=document.getElementById("q"), sg=document.getElementById("sugg"); let hits=[], on=0;
+  const show=()=>{ sg.innerHTML=hits.map((h,i)=>`<div class="${i===on?'on':''}" data-i="${i}">${h.t}${h.k==="county"?"":" <span class='fine'>(state)</span>"}</div>`).join(""); sg.style.display=hits.length?"block":"none"; sg.querySelectorAll("div").forEach(d=>d.onmousedown=e=>{e.preventDefault();go(hits[+d.dataset.i]);}); };
+  const go=h=>{ if(!h) return; q.value=h.t; sg.style.display="none"; h.c?pickCounty(h.c):pickState(h.s); document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"}); };
+  q.oninput=()=>{ const v=q.value.trim().toLowerCase().replace(/ county/,""); on=0;
+    if(v.length<2){hits=[];return show();}
+    hits=index.filter(h=>h.t.toLowerCase().startsWith(v)).concat(index.filter(h=>!h.t.toLowerCase().startsWith(v)&&h.t.toLowerCase().includes(v))).slice(0,9); show(); };
+  q.onkeydown=e=>{ if(e.key==="ArrowDown"){on=Math.min(on+1,hits.length-1);show();e.preventDefault();} else if(e.key==="ArrowUp"){on=Math.max(on-1,0);show();e.preventDefault();} else if(e.key==="Enter"){go(hits[on]);} };
+  q.onblur=()=>setTimeout(()=>sg.style.display="none",150);
+}
+/* ---------- wiring ---------- */
+let raf=0;
+function schedule(){ if(raf) return; raf=requestAnimationFrame(()=>{raf=0; refresh();}); }
+function refresh(){ run(); paint(); side(); labels(); document.getElementById("where").textContent = selCounty&&countyFeat[selCounty]? countyFeat[selCounty].properties.name+", "+RES.states[selCounty.slice(0,2)].a : selState? RES.states[selState].n : "United States"; }
+function setYear(y){
+  YEAR=+y; YI=RES.years.indexOf(YEAR);
+  const keepText={D:cand.D.text,R:cand.R.text};
+  initCands(); cand.D.text=keepText.D||""; cand.R.text=keepText.R||"";
+  ["D","R"].forEach(p=>{ if(cand[p].text){ const r=parsePolicies(cand[p].text); cand[p].policies=r.out; cand[p].miss=r.miss; } });
+  document.querySelectorAll(".yy").forEach(e=>e.textContent=YEAR);
+  document.getElementById("dl-year").textContent = `${YEAR} · ${YEARS[YEAR].D} vs. ${YEARS[YEAR].R}`;
+  document.getElementById("issues").innerHTML = YEARS[YEAR].issues.map(i=>`<li><b>${i.n}.</b> ${i.why}</li>`).join("");
+  buildCands(); refresh();
+}
+async function boot(){
+  const ys=document.getElementById("year");
+  ys.innerHTML=Object.keys(YEARS).reverse().map(y=>`<option value="${y}">${y} · ${YEARS[y].D.split(" ").pop()} vs. ${YEARS[y].R.split(" ").pop()}</option>`).join("");
+  [RES,TOPO]=await Promise.all([fetch("data/results.json").then(r=>r.json()),fetch("data/counties-albers-10m.json").then(r=>r.json())]);
+  buildMap(); buildIndex();
+  ys.onchange=()=>setYear(ys.value);
+  document.getElementById("mood").oninput=schedule;
+  document.getElementById("up").onclick=goUS;
+  document.getElementById("reset").onclick=()=>{ document.getElementById("mood").value=0; cand.D.text=cand.R.text=""; setYear(YEAR); };
+  document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b)); mode=b.dataset.m; paint(); });
+  document.querySelectorAll("#detail button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#detail button").forEach(x=>x.classList.toggle("on",x===b)); detail=b.dataset.d; paint(); });
+  setYear(2024);
+}
+boot().catch(err=>{ document.getElementById("mapbox").innerHTML='<div class="loading">The map data didn\'t load. Try refreshing.</div>'; console.error(err); });
+})();
 </script>
 </body>
 </html>

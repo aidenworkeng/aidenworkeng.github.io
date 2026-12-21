@@ -3,133 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who Represents Me · Aiden Huff</title>
-<meta name="description" content="Who represents the Sanborn and Wheatfield, NY area in Congress, with sourced facts and links to votes and funding.">
-<link rel="stylesheet" href="../assets/style.css">
+<title>Who Represents Me · v2</title>
+<meta name="description" content="Who represents the Sanborn and Wheatfield, NY area in Congress, how they voted on the biggest bills of 2025, and where their campaign money comes from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
-  .reps { display:grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .rep h3 { font-size: 26px; font-weight: 400; }
-  .rep .meta { font-family: var(--mono); font-size: 12px; color: var(--ink-2); margin: 4px 0 14px; letter-spacing:.03em; }
-  .rep dl { margin: 0; display:grid; grid-template-columns: 120px 1fr; gap: 6px 12px; font-size: 16px; }
-  .rep dt { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); padding-top: 3px; }
-  .rep dd { margin: 0; }
-  .rep .links { margin-top: 16px; display:flex; flex-wrap:wrap; gap: 8px; }
-  .rep .links a { font-family: var(--mono); font-size: 12px; border:1px solid var(--line); padding:5px 9px; text-decoration:none; border-radius:2px; }
-  .rep .links a:hover { border-color: var(--clay); }
-  .steps3 { display:grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
-  @media (max-width:680px){ .reps, .steps3 { grid-template-columns: 1fr; } }
+  :root{--desk:#cfc6b2;--sheet:#fbf8f0;--manila:#e6cd94;--ink:#1d1b17;--ink2:#5f584b;--line:#cfc6b2;--yea:#2f6b3f;--nay:#a12d22;--D:#2b4f80;--R:#a8322c;
+    --type:"Special Elite","Courier New",monospace;--mono:"IBM Plex Mono",ui-monospace,monospace;--serif:"Newsreader",Georgia,serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.55;
+    background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.018) 0 2px,transparent 2px 7px)}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:18px 20px 70px}
+  .back{font-family:var(--mono);font-size:12px;text-decoration:none;color:#3d382f}
+  .folder{background:var(--manila);margin-top:34px;padding:34px 30px 30px;position:relative;border-radius:0 8px 8px 8px;box-shadow:0 18px 30px -22px rgba(0,0,0,.6)}
+  .folder::before{content:"";position:absolute;top:-24px;left:0;width:300px;max-width:60%;height:26px;background:var(--manila);border-radius:8px 14px 0 0}
+  .tablabel{position:absolute;top:-18px;left:18px;font-family:var(--type);font-size:14px;background:var(--sheet);padding:2px 10px;transform:rotate(-1deg)}
+  h1{font-family:var(--type);font-weight:400;font-size:clamp(36px,6.5vw,62px);line-height:1;margin:0 0 6px}
+  .stampv{position:absolute;right:26px;top:26px;font-family:var(--type);color:var(--nay);border:3px double var(--nay);padding:4px 12px;transform:rotate(8deg);font-size:20px;opacity:.85}
+  .meta{font-family:var(--mono);font-size:12.5px;color:#4a4336}
+  .lede{font-size:21px;max-width:720px;margin:16px 0 0}
+  .sheet{background:var(--sheet);padding:26px 28px;margin-top:26px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 24px -18px rgba(0,0,0,.55);position:relative}
+  .sheet.tilt{transform:rotate(-.35deg)} .sheet.tilt2{transform:rotate(.3deg)}
+  .clip{position:absolute;top:-14px;left:40px;width:18px;height:46px;border:3px solid #8d8d8d;border-radius:9px;border-bottom-color:transparent}
+  h2{font-family:var(--type);font-weight:400;font-size:28px;margin:0 0 4px}
+  h3{font-family:var(--type);font-weight:400;font-size:21px;margin:0 0 4px}
+  .lbl{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2)}
+  .fine{font-size:15px;color:var(--ink2)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:10px}
+  .steps p{margin:4px 0 0;font-size:16.5px}
+  @media(max-width:720px){.steps{grid-template-columns:1fr}}
+
+  /* vote picker */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+  .tabs button{font-family:var(--mono);font-size:12.5px;background:transparent;border:1px solid var(--ink);padding:7px 11px;cursor:pointer;color:var(--ink)}
+  .tabs button.on{background:var(--ink);color:var(--sheet)}
+  .billhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+  .bill p{margin:8px 0}
+  .tally{font-family:var(--mono);font-size:13px;display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 14px;color:#3b362d}
+  .people{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+  @media(max-width:760px){.people{grid-template-columns:1fr 1fr}}
+  .p{border:1px solid var(--line);padding:12px 12px 16px;position:relative;min-height:142px;background:#fffdf8}
+  .p .who{font-family:var(--type);font-size:18px;line-height:1.15}
+  .p .pty{font-family:var(--mono);font-size:11px;margin-top:2px}
+  .p .pty.D{color:var(--D)} .p .pty.R{color:var(--R)}
+  .vstamp{display:inline-block;margin-top:16px;font-family:var(--type);font-size:26px;padding:2px 12px;border:3px solid currentColor;transform:rotate(-6deg);letter-spacing:.04em}
+  .vstamp.yea{color:var(--yea)} .vstamp.nay{color:var(--nay)}
+  .p .how{font-family:var(--mono);font-size:10.5px;color:var(--ink2);margin-top:10px}
+  @media (prefers-reduced-motion:no-preference){ .vstamp{animation:thunk .35s cubic-bezier(.3,1.6,.5,1) both} @keyframes thunk{from{transform:rotate(-6deg) scale(1.7);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}} }
+  .notice{border-left:3px solid var(--ink);padding:2px 0 2px 12px;margin-top:16px;font-size:16.5px}
+
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);text-align:left;font-weight:400;border-bottom:1.5px solid var(--ink);padding:5px 6px}
+  td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  td.m{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
+  .y{color:var(--yea);font-family:var(--type)} .n{color:var(--nay);font-family:var(--type)}
+  .scroll{overflow-x:auto}
+
+  .reps{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+  @media(max-width:720px){.reps{grid-template-columns:1fr}}
+  .card{background:#fffdf8;border:1px solid var(--line);padding:16px 18px 18px;position:relative}
+  .card .pty{font-family:var(--mono);font-size:12px;margin:2px 0 10px}
+  .card dl{margin:0;display:grid;grid-template-columns:118px 1fr;gap:6px 10px;font-size:16px}
+  .card dt{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);padding-top:4px}
+  .card dd{margin:0}
+  .links{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px}
+  .links a{font-family:var(--mono);font-size:11.5px;border:1px solid var(--ink);padding:4px 8px;text-decoration:none}
+  .links a:hover{background:var(--ink);color:var(--sheet)}
+  .src li{font-size:15px;margin:4px 0}
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px;color:#3d382f;margin-top:30px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <a class="home" href="../">Aiden Huff</a>
-    <nav><a href="../#projects">Projects</a><a href="#sources">Sources</a></nav>
-  </header>
+  <a class="back" href="../">← aiden's projects</a>
 
-  <h1 class="fade" style="font-size:clamp(38px,7vw,60px)">Who Represents Me</h1>
-  <p class="lede fade d1">Version 1 of a bigger idea. I want to make it easy to check whether politicians do what they say. This first version covers who represents my part of Niagara County in Congress, with every fact sourced and direct links to their voting records and campaign money.</p>
-  <p class="note fade d2">No opinions here, just facts and where they came from. Last checked December 20, 2026.</p>
+  <div class="folder">
+    <span class="tablabel">FILE · SANBORN / WHEATFIELD, NY</span>
+    <span class="stampv">v2</span>
+    <h1>Who Represents Me</h1>
+    <div class="meta">U.S. House NY-24 and NY-26 · U.S. Senate, New York · last checked December 20, 2026</div>
+    <p class="lede">I want an easy way to check whether politicians do what they say. Version 2 puts the four people who represent my area side by side on the biggest votes of 2025, plus where their campaign money comes from. No opinions here, just the record and where it came from.</p>
 
-  <section>
-    <div class="section-head"><h2>How to check a politician</h2></div>
-    <div class="steps3">
-      <div><span class="label">1 · What they say</span><p>Their official website and press releases show what they claim to stand for.</p></div>
-      <div><span class="label">2 · How they vote</span><p>Congress.gov and Voteview list every bill they sponsored and every recorded vote.</p></div>
-      <div><span class="label">3 · Who funds them</span><p>The FEC publishes who gives to every campaign. OpenSecrets organizes that data by industry.</p></div>
+    <div class="sheet tilt">
+      <div class="clip"></div>
+      <h2>How to check a politician</h2>
+      <div class="steps">
+        <div><span class="lbl">1 · What they say</span><p>Their official website and press releases show what they claim to stand for.</p></div>
+        <div><span class="lbl">2 · How they vote</span><p>Every recorded vote is public, from the House Clerk and the Senate's own vote pages.</p></div>
+        <div><span class="lbl">3 · Who funds them</span><p>The FEC publishes who gives to every campaign, down to individual donors.</p></div>
+      </div>
+      <p class="fine" style="margin-bottom:0">Compare the three. If what someone says doesn't match how they vote or who pays for their campaigns, that's worth asking about.</p>
     </div>
-    <p class="note">Compare the three. If what they say doesn't match how they vote or who pays for their campaigns, that's worth asking about.</p>
-  </section>
 
-  <section>
-    <div class="section-head"><h2>U.S. House</h2><span class="label">Depends on your address</span></div>
-    <p class="note" style="margin-top:-12px">The Sanborn area is split between two districts. The Town of Wheatfield is in the 26th. To check yours, use the House's <a href="https://ziplook.house.gov/htbin/findrep_house">Find Your Representative</a> tool.</p>
-    <div class="reps">
-      <div class="panel rep">
-        <h3>Tim Kennedy</h3>
-        <div class="meta">Democrat · New York's 26th District</div>
-        <dl>
-          <dt>In office since</dt><dd>May 6, 2024, after winning a special election to fill Brian Higgins's seat</dd>
-          <dt>Before Congress</dt><dd>New York State Senate, 2011 to 2024</dd>
-          <dt>Next election</dt><dd>Re-elected in November 2026. The next House election is in 2028.</dd>
-        </dl>
-        <div class="links">
-          <a href="https://kennedy.house.gov">Official site</a>
-          <a href="https://www.congress.gov/member/timothy-kennedy/K000402">Bills and votes</a>
-          <a href="https://voteview.com/person/22377/timothy-m-kennedy">Voting record</a>
-          <a href="https://www.fec.gov/data/search/?search=Timothy+Kennedy">Campaign money (FEC)</a>
-        </div>
-      </div>
-      <div class="panel rep">
-        <h3>Claudia Tenney</h3>
-        <div class="meta">Republican · New York's 24th District</div>
-        <dl>
-          <dt>In office since</dt><dd>2023 in the 24th District. Before that she represented the 22nd, 2017 to 2019 and 2021 to 2023.</dd>
-          <dt>Before Congress</dt><dd>New York State Assembly, 2011 to 2016</dd>
-          <dt>Next election</dt><dd>Re-elected in November 2026. The next House election is in 2028.</dd>
-        </dl>
-        <div class="links">
-          <a href="https://tenney.house.gov">Official site</a>
-          <a href="https://www.congress.gov/member/claudia-tenney/T000478">Bills and votes</a>
-          <a href="https://voteview.com/person/21749/claudia-tenney">Voting record</a>
-          <a href="https://www.fec.gov/data/search/?search=Claudia+Tenney">Campaign money (FEC)</a>
-        </div>
-      </div>
+    <div class="sheet tilt2" id="votes">
+      <h2>The big votes of 2025</h2>
+      <p class="fine" style="margin:0">Four of the most-watched votes of the year. Pick one to see what it did and how each of them voted.</p>
+      <div class="tabs" id="tabs"></div>
+      <div class="bill" id="bill"></div>
+      <div class="people" id="people"></div>
+      <div class="notice" id="notice"></div>
     </div>
-  </section>
 
-  <section>
-    <div class="section-head"><h2>U.S. Senate</h2><span class="label">All of New York</span></div>
-    <div class="reps">
-      <div class="panel rep">
-        <h3>Chuck Schumer</h3>
-        <div class="meta">Democrat · Senior senator</div>
-        <dl>
-          <dt>In office since</dt><dd>January 3, 1999</dd>
-          <dt>Before the Senate</dt><dd>New York State Assembly starting in 1975, then the U.S. House after winning in 1980</dd>
-          <dt>Current role</dt><dd>Leader of the Senate Democrats</dd>
-          <dt>Term ends</dt><dd>January 3, 2029. He announced on December 6, 2026 that he won't run again in 2028.</dd>
-        </dl>
-        <div class="links">
-          <a href="https://www.schumer.senate.gov">Official site</a>
-          <a href="https://www.congress.gov/member/charles-schumer/S000148">Bills and votes</a>
-          <a href="https://www.fec.gov/data/search/?search=Schumer">Campaign money (FEC)</a>
+    <div class="sheet">
+      <h2>All four votes at a glance</h2>
+      <div class="scroll"><table id="grid"></table></div>
+      <p class="fine" style="margin-bottom:0">Senate column for the March funding bill is the vote to end debate, which was the vote that decided it. More on that above.</p>
+    </div>
+
+    <div class="sheet tilt">
+      <h2>Campaign money</h2>
+      <p class="fine" style="margin-top:0">Totals for each person's own most recent race, from FEC filings. The donor list link opens every itemized contribution on the FEC's site.</p>
+      <div class="scroll"><table>
+        <tr><th>Who</th><th>Last own race</th><th>Raised for it</th><th>Cash at end of 2024</th><th>Donors</th></tr>
+        <tr><td>Tim Kennedy</td><td>House, 2024</td><td class="m">$2.66 million</td><td class="m">$339,000</td><td><a href="https://www.fec.gov/data/candidate/H4NY26078/">FEC</a></td></tr>
+        <tr><td>Claudia Tenney</td><td>House, 2024</td><td class="m">$3.00 million</td><td class="m">$355,000</td><td><a href="https://www.fec.gov/data/candidate/H4NY22051/">FEC</a></td></tr>
+        <tr><td>Kirsten Gillibrand</td><td>Senate, 2024</td><td class="m">$7.26 million</td><td class="m">not listed here</td><td><a href="https://www.fec.gov/data/search/?search=Gillibrand">FEC</a></td></tr>
+        <tr><td>Chuck Schumer</td><td>Senate, 2022</td><td class="m">not listed here</td><td class="m">$9.32 million</td><td><a href="https://www.fec.gov/data/committee/C00346312/">FEC</a></td></tr>
+      </table></div>
+      <p class="fine">Schumer wasn't on the ballot in 2024 and said in December 2026 that he won't run in 2028, so his committee's cash on hand matters more than a cycle total. Kennedy's and Tenney's 2026 totals will be added once the post-election filings are final. Cells marked "not listed here" are ones I couldn't confirm from a source I trust yet.</p>
+    </div>
+
+    <div class="sheet tilt2">
+      <h2>The people</h2>
+      <p class="fine" style="margin-top:0">The Sanborn area is split between two House districts. The Town of Wheatfield is in the 26th. Check your own with the House's <a href="https://ziplook.house.gov/htbin/findrep_house">Find Your Representative</a> tool.</p>
+      <div class="reps">
+        <div class="card">
+          <h3>Tim Kennedy</h3><div class="pty" style="color:var(--D)">Democrat · NY-26</div>
+          <dl><dt>In office since</dt><dd>May 6, 2024, after winning a special election to fill Brian Higgins's seat</dd>
+            <dt>Before</dt><dd>New York State Senate, 2011 to 2024</dd>
+            <dt>Next election</dt><dd>Re-elected in November 2026. Next up in 2028.</dd></dl>
+          <div class="links"><a href="https://kennedy.house.gov">Official site</a><a href="https://www.congress.gov/member/timothy-kennedy/K000402">Bills and votes</a><a href="https://voteview.com/person/22377/timothy-m-kennedy">Voteview</a></div>
         </div>
-      </div>
-      <div class="panel rep">
-        <h3>Kirsten Gillibrand</h3>
-        <div class="meta">Democrat · Junior senator</div>
-        <dl>
-          <dt>In office since</dt><dd>January 26, 2009, when Gov. David Paterson appointed her to the seat</dd>
-          <dt>Before the Senate</dt><dd>U.S. House, 2007 to 2009</dd>
-          <dt>Term ends</dt><dd>January 3, 2031</dd>
-        </dl>
-        <div class="links">
-          <a href="https://www.gillibrand.senate.gov">Official site</a>
-          <a href="https://www.congress.gov/member/kirsten-gillibrand/G000555">Bills and votes</a>
-          <a href="https://www.fec.gov/data/search/?search=Gillibrand">Campaign money (FEC)</a>
+        <div class="card">
+          <h3>Claudia Tenney</h3><div class="pty" style="color:var(--R)">Republican · NY-24</div>
+          <dl><dt>In office since</dt><dd>2023 in the 24th. Before that she represented the 22nd, 2017 to 2019 and 2021 to 2023.</dd>
+            <dt>Before</dt><dd>New York State Assembly, 2011 to 2016</dd>
+            <dt>Next election</dt><dd>Re-elected in November 2026. Next up in 2028.</dd></dl>
+          <div class="links"><a href="https://tenney.house.gov">Official site</a><a href="https://www.congress.gov/member/claudia-tenney/T000478">Bills and votes</a><a href="https://voteview.com/person/21749/claudia-tenney">Voteview</a></div>
+        </div>
+        <div class="card">
+          <h3>Chuck Schumer</h3><div class="pty" style="color:var(--D)">Democrat · Senior senator</div>
+          <dl><dt>In office since</dt><dd>January 3, 1999</dd>
+            <dt>Before</dt><dd>New York State Assembly starting in 1975, then the U.S. House after winning in 1980</dd>
+            <dt>Current role</dt><dd>Leader of the Senate Democrats</dd>
+            <dt>Term ends</dt><dd>January 3, 2029. Announced December 6, 2026 that he won't run again.</dd></dl>
+          <div class="links"><a href="https://www.schumer.senate.gov">Official site</a><a href="https://www.congress.gov/member/charles-schumer/S000148">Bills and votes</a></div>
+        </div>
+        <div class="card">
+          <h3>Kirsten Gillibrand</h3><div class="pty" style="color:var(--D)">Democrat · Junior senator</div>
+          <dl><dt>In office since</dt><dd>January 26, 2009, when Gov. David Paterson appointed her</dd>
+            <dt>Before</dt><dd>U.S. House, 2007 to 2009</dd>
+            <dt>Term ends</dt><dd>January 3, 2031</dd></dl>
+          <div class="links"><a href="https://www.gillibrand.senate.gov">Official site</a><a href="https://www.congress.gov/member/kirsten-gillibrand/G000555">Bills and votes</a></div>
         </div>
       </div>
     </div>
-  </section>
 
-  <section>
-    <div class="section-head"><h2>What's next</h2></div>
-    <p>Version 2 will pull recent votes and top funding sources straight onto each profile, then put them side by side with what each person says on their own site. After that, I want to add state and local officials.</p>
-  </section>
+    <div class="sheet">
+      <h2>What's next</h2>
+      <p style="margin:6px 0 0">Version 3 puts each person's own words next to every vote, pulled from their press releases, so the "what they say" part sits right beside the "how they vote" part. After that I want to add more votes, a donor breakdown by industry, and state and local officials.</p>
+    </div>
 
-  <section id="sources">
-    <div class="section-head"><h2>Sources</h2></div>
-    <ul class="list">
-      <li>Office of the Historian, U.S. House of Representatives, member biographies for Timothy M. Kennedy (K000402) and Claudia Tenney (T000478)</li>
-      <li>Rep. Tim Kennedy, official site, "Our District" page listing Wheatfield in NY-26</li>
-      <li>Ballotpedia, current U.S. Senators from New York (start dates and term ends)</li>
-      <li>City &amp; State New York, December 2026, on Sen. Schumer's announcement that he won't seek reelection in 2028</li>
-      <li>The Associated Press, 2026 general election results for New York's 24th and 26th districts</li>
-    </ul>
-  </section>
+    <div class="sheet" id="sources">
+      <h2>Sources</h2>
+      <ul class="src">
+        <li>Office of the Clerk, U.S. House, final vote results for roll calls 23 (Laken Riley Act), 70 (March 2025 funding bill), 190 (One Big Beautiful Bill Act) and 285 (November 2025 funding bill)</li>
+        <li>U.S. Senate tallies and how each senator voted, from Senate vote records and reporting by CBS News, NBC News, Axios, ABC News, the Deseret News and Ballotpedia</li>
+        <li>Federal Election Commission filings, via the FEC's site, ProPublica's FEC Itemizer and Legilist</li>
+        <li>Office of the Historian, U.S. House, member biographies for Timothy M. Kennedy (K000402) and Claudia Tenney (T000478)</li>
+        <li>Rep. Tim Kennedy's official site, "Our District" page listing Wheatfield in NY-26</li>
+        <li>Ballotpedia, current U.S. Senators from New York</li>
+        <li>City &amp; State New York, December 2026, on Sen. Schumer's announcement that he won't seek reelection in 2028</li>
+        <li>The Associated Press, 2026 general election results for New York's 24th and 26th districts</li>
+      </ul>
+    </div>
+  </div>
 
-  <footer><span><a href="../">← Back to projects</a></span><span>Built by Aiden Huff · Dec 2026</span></footer>
+  <footer><a class="back" href="../">← aiden's projects</a><span>Who Represents Me · built by Aiden Huff · Dec 2026</span></footer>
 </div>
+
+<script>
+(function(){
+const PEOPLE=[
+  {k:"kennedy",n:"Tim Kennedy",p:"D",role:"House · NY-26"},
+  {k:"tenney",n:"Claudia Tenney",p:"R",role:"House · NY-24"},
+  {k:"schumer",n:"Chuck Schumer",p:"D",role:"Senate"},
+  {k:"gillibrand",n:"Kirsten Gillibrand",p:"D",role:"Senate"}];
+const VOTES=[
+  {short:"Laken Riley Act",when:"January 2025",bill:"S. 5",
+   what:"Requires federal immigration officials to detain undocumented immigrants who are charged with theft, burglary and certain other crimes. It was the first bill President Trump signed in his second term.",
+   tally:["Senate passed 64 to 35 on Jan. 20","House passed 263 to 156 on Jan. 22","Became law"],
+   v:{kennedy:"nay",tenney:"yea",schumer:"nay",gillibrand:"nay"},
+   how:{kennedy:"Final passage",tenney:"Final passage",schumer:"Final passage",gillibrand:"Final passage"},
+   note:"12 Senate Democrats and 46 House Democrats voted yes. All four of these New York votes lined up with most of their own party."},
+  {short:"March funding bill",when:"March 2025",bill:"H.R. 1968",
+   what:"Kept the federal government funded through September 30, 2025, mostly at the year before's spending levels, and avoided a shutdown.",
+   tally:["House passed 217 to 213 on Mar. 11","Senate ended debate 62 to 38 on Mar. 14 (60 needed)","Senate passed 54 to 46, became law"],
+   v:{kennedy:"nay",tenney:"yea",schumer:"yea",gillibrand:"yea"},
+   how:{kennedy:"Final passage",tenney:"Final passage",schumer:"Vote to end debate",gillibrand:"Vote to end debate"},
+   note:"This is the one where they split. In the House only one Democrat voted yes. In the Senate, Schumer and Gillibrand were among 10 senators who caucus with Democrats and voted to end debate, which let the bill pass and avoided a shutdown. Schumer said a shutdown would be worse than the bill."},
+  {short:"One Big Beautiful Bill Act",when:"July 2025",bill:"H.R. 1",
+   what:"The big budget bill. It extended the 2017 tax cuts, added money for border enforcement and defense, cut future spending on Medicaid and SNAP, and raised the debt limit by $5 trillion.",
+   tally:["Senate passed 51 to 50 on July 1, with the Vice President breaking the tie","House passed 218 to 214 on July 3","Signed July 4"],
+   v:{kennedy:"nay",tenney:"yea",schumer:"nay",gillibrand:"nay"},
+   how:{kennedy:"Final House vote",tenney:"Final House vote",schumer:"Senate passage",gillibrand:"Senate passage"},
+   note:"No Democrat in either chamber voted for it. Two House Republicans voted no."},
+  {short:"Ending the shutdown",when:"November 2025",bill:"H.R. 5371",
+   what:"Ended the 43-day government shutdown, the longest in U.S. history. It funded most of the government through January 30, 2026 and passed three full-year spending bills.",
+   tally:["Senate passed 60 to 40 on Nov. 10","House passed 222 to 209 on Nov. 12","Signed the same night"],
+   v:{kennedy:"nay",tenney:"yea",schumer:"nay",gillibrand:"nay"},
+   how:{kennedy:"Final House vote",tenney:"Final House vote",schumer:"Senate passage",gillibrand:"Senate passage"},
+   note:"Eight senators who caucus with Democrats and six House Democrats voted yes. Democrats who voted no wanted an extension of the Affordable Care Act tax credits in the deal."}];
+let cur=0;
+const tabs=document.getElementById("tabs");
+tabs.innerHTML=VOTES.map((v,i)=>`<button data-i="${i}">${v.short}</button>`).join("");
+tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>show(+b.dataset.i));
+function show(i){
+  cur=i; const V=VOTES[i];
+  tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+  document.getElementById("bill").innerHTML=`<div class="billhead"><h3>${V.short}</h3><span class="lbl">${V.bill} · ${V.when}</span></div>
+    <p>${V.what}</p><div class="tally">${V.tally.map(t=>`<span>▸ ${t}</span>`).join("")}</div>`;
+  document.getElementById("people").innerHTML=PEOPLE.map(P=>`<div class="p"><div class="who">${P.n}</div><div class="pty ${P.p}">${P.p==="D"?"Democrat":"Republican"} · ${P.role}</div>
+     <span class="vstamp ${V.v[P.k]}">${V.v[P.k]==="yea"?"YEA":"NAY"}</span><div class="how">${V.how[P.k]}</div></div>`).join("");
+  document.getElementById("notice").textContent=V.note;
+}
+document.getElementById("grid").innerHTML=`<tr><th>Vote</th>${PEOPLE.map(P=>`<th>${P.n.split(" ").pop()}</th>`).join("")}</tr>`+
+  VOTES.map((V,i)=>`<tr><td><a href="#votes" data-i="${i}">${V.short}</a><div class="fine">${V.when}</div></td>${PEOPLE.map(P=>`<td class="${V.v[P.k]==="yea"?"y":"n"}">${V.v[P.k]==="yea"?"Yea":"Nay"}</td>`).join("")}</tr>`).join("");
+document.querySelectorAll("#grid a").forEach(a=>a.onclick=()=>show(+a.dataset.i));
+show(0);
+})();
+</script>
 </body>
 </html>
