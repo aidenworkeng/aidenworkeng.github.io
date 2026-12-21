@@ -72,6 +72,60 @@
   .links a{font-family:var(--mono);font-size:11.5px;border:1px solid var(--ink);padding:4px 8px;text-decoration:none}
   .links a:hover{background:var(--ink);color:var(--sheet)}
   .src li{font-size:15px;margin:4px 0}
+
+  /* ---------- card deck ---------- */
+  .decksheet{padding-bottom:20px}
+  .deckbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+  .suits{display:flex;flex-wrap:wrap;gap:6px}
+  .suits button{font-family:var(--mono);font-size:13px;background:transparent;border:1px solid var(--ink);padding:8px 12px;cursor:pointer;color:var(--ink)}
+  .suits button span{font-size:15px}
+  .suits button.on{background:var(--ink);color:var(--sheet)}
+  .filters{display:flex;gap:10px;font-family:var(--mono);font-size:12px}
+  .filters select{font-family:var(--mono);font-size:13px;border:1px solid var(--ink);background:#fffdf8;padding:5px;margin-left:4px;max-width:180px}
+  .table{position:relative;height:540px;margin:18px 0 6px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:radial-gradient(ellipse at center,#2f5a43 0%,#1f3d2d 75%);border-radius:14px;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+  .stack{position:relative;width:310px;height:450px}
+  .card{position:absolute;inset:0;cursor:pointer;perspective:1400px;
+    transform:translateX(var(--x,0)) rotate(var(--r,0)) scale(var(--s,1));transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
+  .card .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,.7,.2,1);
+    box-shadow:0 14px 26px -12px rgba(0,0,0,.6)}
+  .card .back{transform:rotateY(180deg)}
+  .card.flip .front{transform:rotateY(180deg)} .card.flip .back{transform:rotateY(360deg)}
+  .front{background:#fffdf6;border:1px solid #d8cfbb;padding:16px 18px;overflow:hidden}
+  .front::before{content:"";position:absolute;inset:8px;border:2px solid var(--pc);border-radius:9px;opacity:.85;pointer-events:none}
+  .corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--pc);font-family:var(--type)}
+  .corner b{font-size:22px;font-weight:400} .corner span{font-size:18px}
+  .corner.tl{top:16px;left:16px} .corner.br{bottom:16px;right:16px;transform:rotate(180deg)}
+  .band{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pc);margin:6px 26px 0}
+  .art{display:flex;flex-direction:column;align-items:center;margin:12px 0 8px}
+  .medal{width:104px;height:104px;border-radius:50%;border:3px double var(--pc);display:flex;align-items:center;justify-content:center;
+    background:repeating-radial-gradient(circle,transparent 0 6px,rgba(0,0,0,.03) 6px 7px)}
+  .medal span{font-family:var(--type);font-size:40px;color:var(--pc)}
+  .yrs{font-family:var(--type);font-size:15px;margin-top:6px}
+  .front .nm{font-family:var(--type);font-size:22px;line-height:1.1;text-align:center;margin:2px 6px 2px}
+  .front .pt{font-family:var(--mono);font-size:11px;text-align:center;color:var(--pc);margin-bottom:10px}
+  .front dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 10px;font-size:13.5px;line-height:1.3}
+  .front dt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);padding-top:2px}
+  .front dd{margin:0}
+  .back{background:var(--pc);padding:10px}
+  .backin{position:absolute;inset:10px;background:#fffdf6;border-radius:9px;padding:14px 14px;overflow:auto;font-size:13.5px}
+  .bk-h{font-family:var(--type);font-size:19px;line-height:1.1}
+  ol.tl{margin:0;padding-left:18px}
+  ol.tl li{margin:0 0 5px} ol.tl span{display:block} ol.tl em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink2)}
+  ul.bv{list-style:none;padding:0;margin:4px 0}
+  ul.bv li{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:2px 0}
+  .bio{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:11px}
+  .card:not(.center) .face{filter:brightness(.92)}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:30;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,253,246,.92);
+    font-size:30px;line-height:1;cursor:pointer;color:var(--ink)}
+  .nav:disabled{opacity:.3;cursor:default}
+  .nav.prev{left:14px} .nav.next{right:14px}
+  .scrub{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px}
+  .scrub input{flex:1;accent-color:var(--ink)}
+  .center{text-align:center}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+  .quick button{font-family:var(--mono);font-size:12px;background:#fffdf8;border:1px solid var(--ink);padding:5px 9px;cursor:pointer}
+  @media(max-width:600px){.table{height:500px}.stack{width:270px;height:420px}.front dl{font-size:12.5px}.medal{width:84px;height:84px}}
   footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px;color:#3d382f;margin-top:30px}
 </style>
 </head>
@@ -81,20 +135,34 @@
 
   <div class="folder">
     <span class="tablabel">FILE · SANBORN / WHEATFIELD, NY</span>
-    <span class="stampv">v2</span>
+    <span class="stampv">v2.5</span>
     <h1>Who Represents Me</h1>
-    <div class="meta">U.S. House NY-24 and NY-26 · U.S. Senate, New York · last checked December 20, 2026</div>
-    <p class="lede">I want an easy way to check whether politicians do what they say. Version 2 puts the four people who represent my area side by side on the biggest votes of 2025, plus where their campaign money comes from. No opinions here, just the record and where it came from.</p>
+    <div class="meta">1789 to today · 47 presidencies · 50 vice presidents · 12,700+ members of Congress · last checked December 20, 2026</div>
+    <p class="lede">A deck of cards for everyone who has run this country, every president, vice president, senator and representative going back to 1789. Pick a deck, pick your state and district, and flip through. Under the deck, the people who represent my area right now, how they voted on the biggest bills of 2025, and where their money comes from.</p>
 
-    <div class="sheet tilt">
-      <div class="clip"></div>
-      <h2>How to check a politician</h2>
-      <div class="steps">
-        <div><span class="lbl">1 · What they say</span><p>Their official website and press releases show what they claim to stand for.</p></div>
-        <div><span class="lbl">2 · How they vote</span><p>Every recorded vote is public, from the House Clerk and the Senate's own vote pages.</p></div>
-        <div><span class="lbl">3 · Who funds them</span><p>The FEC publishes who gives to every campaign, down to individual donors.</p></div>
+    <div class="sheet tilt2 decksheet" id="deck">
+      <div class="deckbar">
+        <div class="suits" id="suits">
+          <button data-d="pres" class="on"><span>♠</span> Presidents</button>
+          <button data-d="vp"><span>♣</span> Vice Presidents</button>
+          <button data-d="sen"><span>♥</span> Senators</button>
+          <button data-d="rep"><span>♦</span> Representatives</button>
+        </div>
+        <div class="filters" id="filters">
+          <label>State <select id="fstate"></select></label>
+          <label id="fdistw">District <select id="fdist"></select></label>
+        </div>
       </div>
-      <p class="fine" style="margin-bottom:0">Compare the three. If what someone says doesn't match how they vote or who pays for their campaigns, that's worth asking about.</p>
+      <div class="table" id="table">
+        <button class="nav prev" id="prev" aria-label="Previous card">‹</button>
+        <div class="stack" id="stack"></div>
+        <button class="nav next" id="next" aria-label="Next card">›</button>
+      </div>
+      <div class="scrub"><span id="scrubL"></span><input type="range" id="scrub" min="0" max="0" value="0" aria-label="Move through the deck"><span id="scrubR"></span></div>
+      <p class="fine center" id="count"></p>
+      <p class="fine center" style="margin-top:0">Click a card to flip it. Arrow keys or swipe to move through the deck.</p>
+      <div class="quick"><span class="lbl">Right now in my area</span>
+        <button data-q="K000402">Kennedy</button><button data-q="T000478">Tenney</button><button data-q="S000148">Schumer</button><button data-q="G000555">Gillibrand</button></div>
     </div>
 
     <div class="sheet tilt2" id="votes">
@@ -125,45 +193,28 @@
       <p class="fine">Schumer wasn't on the ballot in 2024 and said in December 2026 that he won't run in 2028, so his committee's cash on hand matters more than a cycle total. Kennedy's and Tenney's 2026 totals will be added once the post-election filings are final. Cells marked "not listed here" are ones I couldn't confirm from a source I trust yet.</p>
     </div>
 
-    <div class="sheet tilt2">
-      <h2>The people</h2>
-      <p class="fine" style="margin-top:0">The Sanborn area is split between two House districts. The Town of Wheatfield is in the 26th. Check your own with the House's <a href="https://ziplook.house.gov/htbin/findrep_house">Find Your Representative</a> tool.</p>
-      <div class="reps">
-        <div class="card">
-          <h3>Tim Kennedy</h3><div class="pty" style="color:var(--D)">Democrat · NY-26</div>
-          <dl><dt>In office since</dt><dd>May 6, 2024, after winning a special election to fill Brian Higgins's seat</dd>
-            <dt>Before</dt><dd>New York State Senate, 2011 to 2024</dd>
-            <dt>Next election</dt><dd>Re-elected in November 2026. Next up in 2028.</dd></dl>
-          <div class="links"><a href="https://kennedy.house.gov">Official site</a><a href="https://www.congress.gov/member/timothy-kennedy/K000402">Bills and votes</a><a href="https://voteview.com/person/22377/timothy-m-kennedy">Voteview</a></div>
-        </div>
-        <div class="card">
-          <h3>Claudia Tenney</h3><div class="pty" style="color:var(--R)">Republican · NY-24</div>
-          <dl><dt>In office since</dt><dd>2023 in the 24th. Before that she represented the 22nd, 2017 to 2019 and 2021 to 2023.</dd>
-            <dt>Before</dt><dd>New York State Assembly, 2011 to 2016</dd>
-            <dt>Next election</dt><dd>Re-elected in November 2026. Next up in 2028.</dd></dl>
-          <div class="links"><a href="https://tenney.house.gov">Official site</a><a href="https://www.congress.gov/member/claudia-tenney/T000478">Bills and votes</a><a href="https://voteview.com/person/21749/claudia-tenney">Voteview</a></div>
-        </div>
-        <div class="card">
-          <h3>Chuck Schumer</h3><div class="pty" style="color:var(--D)">Democrat · Senior senator</div>
-          <dl><dt>In office since</dt><dd>January 3, 1999</dd>
-            <dt>Before</dt><dd>New York State Assembly starting in 1975, then the U.S. House after winning in 1980</dd>
-            <dt>Current role</dt><dd>Leader of the Senate Democrats</dd>
-            <dt>Term ends</dt><dd>January 3, 2029. Announced December 6, 2026 that he won't run again.</dd></dl>
-          <div class="links"><a href="https://www.schumer.senate.gov">Official site</a><a href="https://www.congress.gov/member/charles-schumer/S000148">Bills and votes</a></div>
-        </div>
-        <div class="card">
-          <h3>Kirsten Gillibrand</h3><div class="pty" style="color:var(--D)">Democrat · Junior senator</div>
-          <dl><dt>In office since</dt><dd>January 26, 2009, when Gov. David Paterson appointed her</dd>
-            <dt>Before</dt><dd>U.S. House, 2007 to 2009</dd>
-            <dt>Term ends</dt><dd>January 3, 2031</dd></dl>
-          <div class="links"><a href="https://www.gillibrand.senate.gov">Official site</a><a href="https://www.congress.gov/member/kirsten-gillibrand/G000555">Bills and votes</a></div>
-        </div>
-      </div>
+    <div class="sheet">
+      <h2>All four votes at a glance</h2>
+      <div class="scroll"><table id="grid"></table></div>
+      <p class="fine" style="margin-bottom:0">Senate column for the March funding bill is the vote to end debate, which was the vote that decided it. More on that above.</p>
+    </div>
+
+    <div class="sheet tilt">
+      <h2>Campaign money</h2>
+      <p class="fine" style="margin-top:0">Totals for each person's own most recent race, from FEC filings. The donor list link opens every itemized contribution on the FEC's site.</p>
+      <div class="scroll"><table>
+        <tr><th>Who</th><th>Last own race</th><th>Raised for it</th><th>Cash at end of 2024</th><th>Donors</th></tr>
+        <tr><td>Tim Kennedy</td><td>House, 2024</td><td class="m">$2.66 million</td><td class="m">$339,000</td><td><a href="https://www.fec.gov/data/candidate/H4NY26078/">FEC</a></td></tr>
+        <tr><td>Claudia Tenney</td><td>House, 2024</td><td class="m">$3.00 million</td><td class="m">$355,000</td><td><a href="https://www.fec.gov/data/candidate/H4NY22051/">FEC</a></td></tr>
+        <tr><td>Kirsten Gillibrand</td><td>Senate, 2024</td><td class="m">$7.26 million</td><td class="m">not listed here</td><td><a href="https://www.fec.gov/data/search/?search=Gillibrand">FEC</a></td></tr>
+        <tr><td>Chuck Schumer</td><td>Senate, 2022</td><td class="m">not listed here</td><td class="m">$9.32 million</td><td><a href="https://www.fec.gov/data/committee/C00346312/">FEC</a></td></tr>
+      </table></div>
+      <p class="fine">Schumer wasn't on the ballot in 2024 and said in December 2026 that he won't run in 2028, so his committee's cash on hand matters more than a cycle total. Kennedy's and Tenney's 2026 totals will be added once the post-election filings are final. Cells marked "not listed here" are ones I couldn't confirm from a source I trust yet.</p>
     </div>
 
     <div class="sheet">
       <h2>What's next</h2>
-      <p style="margin:6px 0 0">Version 3 puts each person's own words next to every vote, pulled from their press releases, so the "what they say" part sits right beside the "how they vote" part. After that I want to add more votes, a donor breakdown by industry, and state and local officials.</p>
+      <p style="margin:6px 0 0">Version 3 puts each current member's own words next to every vote, pulled from their press releases, so the "what they say" part sits right beside the "how they vote" part. After that I want to add more votes, a donor breakdown by industry, and state and local officials.</p>
     </div>
 
     <div class="sheet" id="sources">
@@ -172,6 +223,7 @@
         <li>Office of the Clerk, U.S. House, final vote results for roll calls 23 (Laken Riley Act), 70 (March 2025 funding bill), 190 (One Big Beautiful Bill Act) and 285 (November 2025 funding bill)</li>
         <li>U.S. Senate tallies and how each senator voted, from Senate vote records and reporting by CBS News, NBC News, Axios, ABC News, the Deseret News and Ballotpedia</li>
         <li>Federal Election Commission filings, via the FEC's site, ProPublica's FEC Itemizer and Legilist</li>
+        <li>Cards, the congress-legislators dataset from the unitedstates project on GitHub (every member of Congress since 1789, plus every president and vice president), which is built from the official Biographical Directory of the U.S. Congress</li>
         <li>Office of the Historian, U.S. House, member biographies for Timothy M. Kennedy (K000402) and Claudia Tenney (T000478)</li>
         <li>Rep. Tim Kennedy's official site, "Our District" page listing Wheatfield in NY-26</li>
         <li>Ballotpedia, current U.S. Senators from New York</li>
@@ -185,6 +237,7 @@
 </div>
 
 <script>
+
 (function(){
 const PEOPLE=[
   {k:"kennedy",n:"Tim Kennedy",p:"D",role:"House · NY-26"},
@@ -233,7 +286,174 @@ document.getElementById("grid").innerHTML=`<tr><th>Vote</th>${PEOPLE.map(P=>`<th
   VOTES.map((V,i)=>`<tr><td><a href="#votes" data-i="${i}">${V.short}</a><div class="fine">${V.when}</div></td>${PEOPLE.map(P=>`<td class="${V.v[P.k]==="yea"?"y":"n"}">${V.v[P.k]==="yea"?"Yea":"Nay"}</td>`).join("")}</tr>`).join("");
 document.querySelectorAll("#grid a").forEach(a=>a.onclick=()=>show(+a.dataset.i));
 show(0);
+const ids={kennedy:"K000402",tenney:"T000478",schumer:"S000148",gillibrand:"G000555"};
+window.AREA_VOTES={};
+for(const P of PEOPLE){ window.AREA_VOTES[ids[P.k]]=`<div class="lbl" style="margin-top:12px">Big votes of 2025</div><ul class="bv">${VOTES.map(V=>`<li><span>${V.short}</span><b class="${V.v[P.k]==="yea"?"y":"n"}">${V.v[P.k]==="yea"?"Yea":"Nay"}</b></li>`).join("")}</ul>`; }
 })();
+
+</script>
+<script>
+(function(){
+"use strict";
+const TODAY="2026-12-20";
+const ST={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",DC:"District of Columbia",PR:"Puerto Rico",GU:"Guam",VI:"U.S. Virgin Islands",AS:"American Samoa",MP:"Northern Mariana Islands",DK:"Dakota Territory",OL:"Orleans Territory",PI:"Philippines"};
+const SUIT={pres:"♠",vp:"♣",sen:"♥",rep:"♦"};
+const PCOL={Democrat:"#2b4f80",Republican:"#a8322c",Whig:"#b07a1e",Federalist:"#2f6b3f","Democratic Republican":"#4f7a43",Jackson:"#38607d",Adams:"#7d5236","Anti-Administration":"#4f7a43","Pro-Administration":"#2f6b3f",Independent:"#6a4f87"};
+const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+const yr=d=>d.slice(0,4);
+const fmtD=d=>{const [y,m,dd]=d.split("-");return `${["Jan","Feb","Mar","Apr","May","June","July","Aug","Sept","Oct","Nov","Dec"][+m-1]} ${+dd}, ${y}`;};
+const yrsBetween=(a,b)=>(new Date(b<TODAY?b:TODAY)-new Date(a))/3.15576e10;
+const initials=n=>n.replace(/[^A-Za-z .'-]/g,"").split(/\s+/).filter(w=>w&&w[0]===w[0].toUpperCase()&&!/^(Jr|Sr|II|III|IV)\.?$/.test(w)).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join("");
+let DATA, P, deck="pres", cards=[], idx=0, flipped=new Set();
+
+function uniq(a){return [...new Set(a)];}
+function partyStr(ps){ps=uniq(ps);return ps.length>2?ps[0]+" and others":ps.join(", then ");}
+function colorFor(p){return PCOL[p]||"#6b6458";}
+
+function buildExec(kind){
+  const all=[];
+  for(const [bid,name,b,ts] of DATA.exec) for(const t of ts) if(t[0]===kind) all.push({id:bid||(name+b),bioguide:bid,name,b,start:t[1],end:t[2],party:P[t[3]],how:t[4]});
+  all.sort((a,c)=>a.start<c.start?-1:1);
+  const out=[];
+  for(const t of all){ const lastC=out[out.length-1];
+    if(lastC&&lastC.id===t.id&&lastC.end===t.start){ lastC.end=t.end; lastC.terms.push(t); if(!lastC.parties.includes(t.party))lastC.parties.push(t.party); }
+    else out.push({id:t.id,name:t.name,b:t.b,start:t.start,end:t.end,terms:[t],parties:[t.party],how:t.how}); }
+  out.forEach((c,i)=>{ c.rank=i+1; });
+  return out;
+}
+let PRES,VPS;
+function overlap(a,b){return a.start<b.end&&b.start<a.end;}
+function presCards(){ return PRES.map(c=>{
+  const vps=VPS.filter(v=>overlap(v,c)).map(v=>v.name);
+  const now=c.end>TODAY;
+  return {id:c.id,name:c.name,b:c.b,party:c.parties[c.parties.length-1],partyText:partyStr(c.parties),rank:c.rank,
+    title:`${ord(c.rank)} President`,sub:"United States",served:`${yr(c.start)} – ${now?"present":yr(c.end)}`,
+    facts:[["Took office",fmtD(c.start)+(c.how&&c.how!=="election"?` (by ${c.how})`:"")],["Left office",now?"Still serving":fmtD(c.end)],["Vice president",vps.join(", ")||"None"],["Born",c.b||"—"]],
+    terms:c.terms.map(t=>[`${fmtD(t.start)} to ${t.end>TODAY?"present":fmtD(t.end)}`,t.party+(t.how&&t.how!=="election"?`, took office by ${t.how}`:"")]), year:yr(c.start), kind:"pres"};});}
+function vpCards(){ return VPS.map(c=>{
+  const pres=PRES.filter(p=>overlap(p,c)).map(p=>p.name);
+  const now=c.end>TODAY;
+  return {id:c.id,name:c.name,b:c.b,party:c.parties[c.parties.length-1],partyText:partyStr(c.parties),rank:c.rank,
+    title:`${ord(c.rank)} Vice President`,sub:"United States",served:`${yr(c.start)} – ${now?"present":yr(c.end)}`,
+    facts:[["Took office",fmtD(c.start)],["Left office",now?"Still serving":fmtD(c.end)],["Served under",uniq(pres).join(", ")],["Born",c.b||"—"]],
+    terms:c.terms.map(t=>[`${fmtD(t.start)} to ${t.end>TODAY?"present":fmtD(t.end)}`,t.party]), year:yr(c.start), kind:"vp"};});}
+function memberCards(chamber,state,dist){
+  const out=[];
+  for(const [id,name,b,ts] of DATA.members){
+    const mine=ts.filter(t=>t[0]===chamber&&t[3]===state&&(chamber===0||dist==="all"||t[4]===+dist));
+    if(!mine.length) continue;
+    mine.sort((a,c)=>a[1]<c[1]?-1:1);
+    const startHere=mine[0][1];
+    const allT=ts.filter(t=>t[0]===chamber).sort((a,c)=>a[1]<c[1]?-1:1);
+    const first=allT[0][1], last=allT[allT.length-1][2], now=last>TODAY;
+    const years=allT.reduce((s,t)=>s+yrsBetween(t[1],t[2]),0);
+    const parties=allT.map(t=>P[t[5]]);
+    const dists=uniq(allT.map(t=>t[3]+'|'+t[4])).map(x=>{const [s2,d]=x.split('|');return [s2,+d];}).map(([s2,d])=>(s2!==state?s2+' ':'')+(d===0?'at-large':ord(d))).map(d=>d===0?"at-large":ord(d));
+    const card={id,name,b,party:parties[parties.length-1],partyText:partyStr(parties),start:startHere,
+      served:`${yr(first)} – ${now?"present":yr(last)}`,year:yr(first),kind:chamber===0?"sen":"rep",
+      terms:allT.map(t=>[`${fmtD(t[1])} to ${t[2]>TODAY?"present":fmtD(t[2])}`,P[t[5]]+` · ${t[3]}`+(chamber===1?` · ${t[4]===0?"at-large":ord(t[4])+" District"}`:` · Class ${t[4]}`)])};
+    if(chamber===0){ card.title="U.S. Senator"; card.sub=ST[state]||state;
+      card.facts=[["Years in the Senate",years<1?"under 1":Math.round(years)+""],["Terms",allT.length+""],["Party",card.partyText],["Born",b||"—"]]; }
+    else { card.title="U.S. Representative"; card.sub=`${ST[state]||state}${dist==="all"?"":` · ${+dist===0?"at-large":ord(+dist)+" District"}`}`;
+      card.facts=[["Years in the House",years<1?"under 1":Math.round(years)+""],["Terms",allT.length+""],["District"+(dists.length>1?"s":""),dists.join(", ")],["Born",b||"—"]]; }
+    out.push(card);
+  }
+  out.sort((a,c)=>a.start<c.start?-1:a.start>c.start?1:0);
+  out.forEach((c,i)=>c.rank=i+1);
+  return out;
+}
+/* ---------- rendering ---------- */
+const stack=document.getElementById("stack");
+let els=new Map();
+function cardHTML(c,i){
+  const col=colorFor(c.party), s=SUIT[c.kind], ini=initials(c.name)||c.name[0];
+  const extra = window.AREA_VOTES&&window.AREA_VOTES[c.id] && (c.kind==="sen"||c.kind==="rep") && c.served.endsWith("present") ? window.AREA_VOTES[c.id] : "";
+  return `<div class="face front" style="--pc:${col}">
+     <div class="corner tl"><b>${c.rank}</b><span>${s}</span></div><div class="corner br"><b>${c.rank}</b><span>${s}</span></div>
+     <div class="band">${c.title}</div>
+     <div class="art"><div class="medal"><span>${ini}</span></div><div class="yrs">${c.served}</div></div>
+     <div class="nm">${c.name}</div>
+     <div class="pt">${c.partyText} · ${c.sub}</div>
+     <dl>${c.facts.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+   </div>
+   <div class="face back" style="--pc:${col}">
+     <div class="backin">
+       <div class="bk-h">${c.name}</div>
+       <div class="lbl" style="margin:2px 0 8px">Every term on record</div>
+       <ol class="tl">${c.terms.map(([a,b])=>`<li><span>${a}</span><em>${b}</em></li>`).join("")}</ol>
+       ${extra}
+       ${c.id&&c.kind!=="pres"&&c.kind!=="vp"?`<a class="bio" href="https://bioguide.congress.gov/search/bio/${c.id}" target="_blank" rel="noopener">Official bio on bioguide.congress.gov</a>`:""}
+       <div class="lbl" style="margin-top:10px">click to flip back</div>
+     </div>
+   </div>`;
+}
+function place(){
+  const keep=new Set();
+  for(let o=-3;o<=3;o++){
+    const i=idx+o; if(i<0||i>=cards.length) continue; keep.add(i);
+    let el=els.get(i);
+    if(!el){ el=document.createElement("div"); el.className="card"; el.innerHTML=cardHTML(cards[i],i); el.dataset.i=i;
+      el.style.setProperty("--x",(o<0?-1:1)*420+"px"); el.style.opacity=0; stack.appendChild(el); els.set(i,el);
+      el.addEventListener("click",()=>{ const j=+el.dataset.i; if(j!==idx){go(j);return;} el.classList.toggle("flip"); });
+      void el.offsetWidth; }
+    const a=Math.abs(o);
+    el.style.setProperty("--x",Math.sign(o)*[0,150,250,330][a]+"px");
+    el.style.setProperty("--r",(o*4)+"deg");
+    el.style.setProperty("--s",a===0?1:a===1?.86:a===2?.76:.7);
+    el.style.zIndex=10-a; el.style.opacity=a===3?0:a===0?1:.9-a*.15;
+    el.classList.toggle("center",o===0);
+    if(o!==0) el.classList.remove("flip");
+  }
+  for(const [i,el] of els) if(!keep.has(i)){ el.remove(); els.delete(i); }
+  document.getElementById("count").textContent = cards.length? `Card ${idx+1} of ${cards.length}` : "No one on record for this pick.";
+  const sc=document.getElementById("scrub"); sc.max=Math.max(0,cards.length-1); sc.value=idx;
+  document.getElementById("scrubL").textContent=cards.length?cards[0].year:""; document.getElementById("scrubR").textContent=cards.length?cards[cards.length-1].served.split("– ")[1]:"";
+  document.getElementById("prev").disabled=idx<=0; document.getElementById("next").disabled=idx>=cards.length-1;
+}
+function go(i){ idx=Math.max(0,Math.min(cards.length-1,i)); place(); }
+function rebuild(startId){
+  for(const [,el] of els) el.remove(); els.clear();
+  const st=document.getElementById("fstate").value, ds=document.getElementById("fdist").value;
+  cards = deck==="pres"?presCards(): deck==="vp"?vpCards(): memberCards(deck==="sen"?0:1, st, ds);
+  idx = cards.length-1;
+  if(startId){ const k=cards.findIndex(c=>c.id===startId); if(k>=0) idx=k; }
+  document.getElementById("filters").style.visibility = (deck==="sen"||deck==="rep")?"visible":"hidden";
+  document.getElementById("fdistw").style.display = deck==="rep"?"":"none";
+  place();
+}
+function fillDistricts(keep){
+  const st=document.getElementById("fstate").value, sel=document.getElementById("fdist");
+  const ds=uniq(DATA.members.flatMap(m=>m[3].filter(t=>t[0]===1&&t[3]===st).map(t=>t[4]))).sort((a,b)=>a-b);
+  sel.innerHTML=`<option value="all">All districts</option>`+ds.map(d=>`<option value="${d}">${d===0?"At-large":ord(d)}</option>`).join("");
+  if(keep!==undefined && ds.includes(+keep)) sel.value=keep;
+}
+async function boot(){
+  DATA=await fetch("data/people.json").then(r=>r.json()); P=DATA.parties;
+  PRES=buildExec(0); VPS=buildExec(1);
+  const states=uniq(DATA.members.flatMap(m=>m[3].map(t=>t[3]))).filter(Boolean).sort((a,b)=>(ST[a]||a).localeCompare(ST[b]||b));
+  const fs=document.getElementById("fstate");
+  fs.innerHTML=states.map(s=>`<option value="${s}">${ST[s]||s}</option>`).join(""); fs.value="NY";
+  fillDistricts(26);
+  fs.onchange=()=>{ fillDistricts(); rebuild(); };
+  document.getElementById("fdist").onchange=()=>rebuild();
+  document.querySelectorAll("#suits button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#suits button").forEach(x=>x.classList.toggle("on",x===b)); deck=b.dataset.d; rebuild(); });
+  document.getElementById("prev").onclick=()=>go(idx-1);
+  document.getElementById("next").onclick=()=>go(idx+1);
+  document.getElementById("scrub").oninput=e=>go(+e.target.value);
+  document.addEventListener("keydown",e=>{ if(e.target.closest("input,select,textarea"))return; if(e.key==="ArrowLeft")go(idx-1); if(e.key==="ArrowRight")go(idx+1); });
+  let x0=null; const tb=document.getElementById("table");
+  tb.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+  tb.addEventListener("touchend",e=>{ if(x0===null)return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) go(idx+(dx<0?1:-1)); x0=null; });
+  const AREA={K000402:["rep","26"],T000478:["rep","24"],S000148:["sen"],G000555:["sen"]};
+  document.querySelectorAll(".quick button").forEach(b=>b.onclick=()=>{ const [d,dist]=AREA[b.dataset.q];
+    deck=d; document.querySelectorAll("#suits button").forEach(x=>x.classList.toggle("on",x.dataset.d===d));
+    fs.value="NY"; fillDistricts(dist||26); rebuild(b.dataset.q);
+    setTimeout(()=>{ const el=els.get(idx); if(el) el.classList.add("flip"); },450); });
+  rebuild();
+}
+boot().catch(e=>{ document.getElementById("count").textContent="The card data didn't load. Try refreshing."; console.error(e); });
+})();
+
 </script>
 </body>
 </html>

@@ -26,15 +26,19 @@
   a{color:inherit}
   .wrap{max-width:980px;margin:0 auto;padding:34px 24px 80px;position:relative}
   /* red margin line like a notebook */
-  .wrap::before{content:"";position:absolute;top:0;bottom:0;left:-8px;width:2px;background:rgba(196,76,64,.35)}
+  .wrap::before{display:none;content:"";position:absolute;top:0;bottom:0;left:-8px;width:2px;background:rgba(196,76,64,.35)}
   @media(max-width:700px){.wrap::before{display:none}}
 
   .top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:13px}
   .top nav a{margin-left:18px;text-decoration:none;border-bottom:1px solid transparent}
   .top nav a:hover{border-color:var(--ink)}
 
-  .hero{margin:70px 0 40px;position:relative}
-  h1{font-weight:400;font-size:clamp(54px,11vw,112px);line-height:.92;margin:0;letter-spacing:-.02em}
+  .hero{margin:20px 0 40px;position:relative}
+  h1{font-family:"Times New Roman",Times,serif;font-weight:bold;font-size:52px;margin:0 0 4px}
+  .navline{font-family:"Times New Roman",Times,serif;font-size:18px;margin:0 0 10px}
+  .navline a{color:#0000ee}
+  .navline a:visited{color:#551a8b}
+  hr{border:0;border-top:2px solid #888;margin:0 0 22px;width:103%}
   .scribble{display:block;width:min(430px,70%);height:26px;margin:2px 0 26px -6px}
   .scribble path{fill:none;stroke:var(--clay);stroke-width:3;stroke-linecap:round}
   .lede{font-size:clamp(21px,2.6vw,26px);max-width:640px;margin:0 0 12px;line-height:1.4}
@@ -127,17 +131,12 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <span>aidenworkeng.github.io</span>
-    <nav><a href="#projects">projects</a><a href="#about">about</a><a href="#log">log</a></nav>
-  </header>
-
   <div class="hero">
     <h1>Aiden Huff</h1>
-    <svg class="scribble" viewBox="0 0 430 26" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15 C 60 6, 120 20, 190 12 S 320 6, 360 14 S 410 18, 426 9"/></svg>
-    <p class="lede">High school senior from Western New York who's into sustainability, eco design and honestly just design in general.</p>
-    <p class="lede2">I'm heading into construction and design in college. This is where I keep <s>everything</s> what I build along the way.</p>
-    <span class="note">hi, this is my stuff</span>
+    <p class="navline"><a href="#projects">Projects</a> | <a href="#log">Build Log</a> | <a href="https://github.com/aidenworkeng">GitHub</a> | </p>
+    <hr>
+    <p class="lede">High school senior from Western New York who's into sustainability, eco design and design in general.</p>
+    <p class="lede2">I'm heading into construction and design in college. This is where I keep what I build along the way.</p>
   </div>
 
   <section id="projects">
@@ -183,23 +182,8 @@
     <p class="soon">next up, maybe → a DIY synthesizer · a PS1 turned into a CD player</p>
   </section>
 
-  <section id="about">
-    <h2>About</h2>
-    <div class="card">
-      <p>I intern at Montante Construction and Voss Manufacturing, work at Wegmans, and run the Model UN club I started at Niagara Wheatfield High School. My Environmental Club team took 1st place at our regional Environmental Ambassador Summit.</p>
-      <p>I like seeing how things actually get built, from the plans all the way to the job site.</p>
-      <ul>
-        <li><span>chess</span>Italian Game and the Ruy Lopez</li>
-        <li><span>skating</span>Alix Rice Peace Park</li>
-        <li><span>movies</span>A Bronx Tale, Monty Python and the Holy Grail</li>
-        <li><span>games</span>Project Zomboid, for the limited-resource base building</li>
-        <li><span>reading</span>Angela's Ashes, and The Stranger to get into philosophy</li>
-      </ul>
-    </div>
-  </section>
-
   <section id="log">
-    <h2>Build log</h2>
+    <h2>build log</h2>
     <div class="log">
       <div class="entry"><span class="d">Dec 20, 2026</span>
         <p>Second pass on the same night. The election simulator now runs on real county results from 2008 to 2024 with a map, and Who Represents Me hit v2 with votes and money side by side.</p></div>
