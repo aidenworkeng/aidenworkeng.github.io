@@ -1,17 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root {
-  --paper: #f2ede3;
-  --paper-2: #e9e2d4;
-  --ink: #1e1c19;
-  --ink-2: #4f4a42;
-  --line: #cfc5b3;
+  --paper: #fbfaf7;
+  --paper-2: #f3f1eb;
+  --ink: #191917;
+  --ink-2: #5d5a53;
+  --line: #e4e0d6;
   --moss: #46573a;
   --moss-2: #dde3d2;
   --clay: #9c4f2b;
   --clay-2: #f0dccf;
   --serif: 'Newsreader', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -20,8 +21,9 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: 19px;
+  font-family: var(--sans);
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
   line-height: 1.55;
 }
 a { color: var(--moss); text-underline-offset: 3px; }
@@ -120,3 +122,14 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   .projects a.row, .projects div.row { grid-template-columns: 32px 1fr; }
   .projects .tag { grid-column: 2; justify-self: start; margin-top: 0; }
 }
+
+h1,h2,h3{font-family:var(--serif);font-weight:500}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px}
+.big{font-family:var(--serif)}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:58px}
+.brand{font-family:var(--serif);font-size:20px;text-decoration:none;font-weight:500;color:var(--ink)}
+.topnav{display:flex;gap:22px;font-size:14px}
+.topnav a{text-decoration:none;color:var(--ink-2)}
+.topnav a:hover{color:var(--ink)}
+input,select{font-family:var(--sans)}

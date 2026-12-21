@@ -21,7 +21,8 @@
   @media(max-width:820px){.intro{grid-template-columns:1fr;gap:26px}}
   .intro h1{font-size:clamp(48px,7vw,76px)}
   .intro .role{font-size:17px;color:var(--ink2);margin:10px 0 22px}
-  .about{padding:24px 26px;font-size:16.5px}
+  .intro>div:first-child{display:flex;flex-direction:column}
+  .about{padding:24px 26px;font-size:16.5px;flex:1;display:flex;align-items:center}
   .about p{margin:0}
   .jump{padding:22px 24px;display:flex;flex-direction:column}
   .jump a{display:flex;align-items:baseline;gap:14px;text-decoration:none;padding:14px 0;border-top:1px solid var(--line);font-family:var(--serif);font-size:21px}

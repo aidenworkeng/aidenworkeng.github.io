@@ -230,6 +230,7 @@ function filtered(){
 function render(){
   const list=filtered(), g=document.getElementById("grid");
   g.innerHTML=list.slice(0,shown).map((c,i)=>cardHTML(c,cards.indexOf(c))).join("");
+  if((deck==="sen"||deck==="rep")&&!document.getElementById("fstate").value){ g.innerHTML=""; document.getElementById("count").textContent="Choose a state to see its "+(deck==="sen"?"senators":"representatives")+"."; document.getElementById("more").style.display="none"; return; }
   document.getElementById("count").textContent=`${list.length.toLocaleString()} ${list.length===1?"person":"people"}${deck==="sen"||deck==="rep"?` · ${ST[document.getElementById("fstate").value]}${deck==="rep"&&document.getElementById("fdist").value!=="all"?", "+ord(+document.getElementById("fdist").value)+" District":""}`:""} · newest first`;
   document.getElementById("more").style.display=list.length>shown?"":"none";
   g.querySelectorAll(".pc").forEach(b=>b.onclick=()=>openCard(cards[+b.dataset.i]));
@@ -249,7 +250,7 @@ function openCard(c){
 document.getElementById("dlg").addEventListener("click",e=>{ if(e.target.id==="dlg") e.target.close(); });
 function rebuild(){
   const st=document.getElementById("fstate").value, ds=document.getElementById("fdist").value;
-  cards= deck==="pres"?execCards(PRES,"pres"): deck==="vp"?execCards(VPS,"vp"): memberCards(deck==="sen"?0:1,st,ds);
+  cards= deck==="pres"?execCards(PRES,"pres"): deck==="vp"?execCards(VPS,"vp"): (st?memberCards(deck==="sen"?0:1,st,ds):[]);
   shown=24;
   document.getElementById("stw").style.display=(deck==="sen"||deck==="rep")?"":"none";
   document.getElementById("dsw").style.display=deck==="rep"?"":"none";
@@ -258,6 +259,7 @@ function rebuild(){
 function fillDistricts(keep){
   const st=document.getElementById("fstate").value, sel=document.getElementById("fdist");
   const ds=uniq(DATA.members.flatMap(m=>m[3].filter(t=>t[0]===1&&t[3]===st).map(t=>t[4]))).sort((a,b)=>a-b);
+  if(!st){ sel.innerHTML=`<option value="all">All districts</option>`; return; }
   sel.innerHTML=`<option value="all">All districts</option>`+ds.map(d=>`<option value="${d}">${d===0?"At-large":ord(d)}</option>`).join("");
   if(keep!==undefined&&ds.includes(+keep)) sel.value=keep;
 }
@@ -266,7 +268,7 @@ async function boot(){
   PRES=buildExec(0); VPS=buildExec(1);
   const states=uniq(DATA.members.flatMap(m=>m[3].map(t=>t[3]))).filter(Boolean).sort((a,b)=>(ST[a]||a).localeCompare(ST[b]||b));
   const fs=document.getElementById("fstate");
-  fs.innerHTML=states.map(s=>`<option value="${s}">${ST[s]||s}</option>`).join(""); fs.value="NY"; fillDistricts(26);
+  fs.innerHTML=`<option value="">Choose a state</option>`+states.map(s=>`<option value="${s}">${ST[s]||s}</option>`).join(""); fs.value=""; fillDistricts();
   fs.onchange=()=>{fillDistricts();rebuild();};
   document.getElementById("fdist").onchange=rebuild;
   document.getElementById("q").oninput=()=>{shown=24;render();};
