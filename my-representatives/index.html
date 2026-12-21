@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Who Represents Me · Aiden Huff</title>
-<meta name="description" content="Every U.S. president, vice president, senator and representative since 1789, with fact-check based honesty scores, 2025 votes and campaign finance for Western New York.">
+<meta name="description" content="Every U.S. president, vice president, senator and representative since 1789, with 2025 votes and campaign finance for Western New York.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -75,14 +75,14 @@
 <body>
 <header class="topbar"><div class="wrap">
   <a class="brand" href="../">Aiden Huff</a>
-  <nav class="topnav"><a href="#browse">Browse</a><a href="#score">Honesty score</a><a href="#votes" class="hide-m">2025 votes</a><a href="../">← All projects</a></nav>
+  <nav class="topnav"><a href="#browse">Browse</a><a href="#votes" class="hide-m">2025 votes</a><a href="../">← All projects</a></nav>
 </div></header>
 
 <main class="wrap">
   <section class="page-head fade">
     <div class="eyebrow">Project · Civic data</div>
     <h1>Who Represents Me</h1>
-    <p>Every U.S. president, vice president, senator and representative since 1789. Where fact-checkers have rated enough of someone's statements, their card shows an honesty score from 1 to 10. For the four people who represent my area, there are also their votes on the biggest bills of 2025 and their campaign finance.</p>
+    <p>Every U.S. president, vice president, senator and representative since 1789. For the four people who represent my area, there are also their votes on the biggest bills of 2025 and their campaign finance. A consistency score, comparing what members say with how they vote and who funds them, is in development.</p>
   </section>
 
   <section class="sec" id="browse" style="padding-top:36px">
@@ -92,37 +92,10 @@
       <div class="ctl" id="stw"><label for="fstate">State</label><select id="fstate"></select></div>
       <div class="ctl" id="dsw"><label for="fdist">District</label><select id="fdist"></select></div>
       <div class="ctl"><label for="q">Search by name</label><input id="q" type="text" placeholder="Name"></div>
-      <div class="ctl"><label for="scored"><input type="checkbox" id="scored"> Only with a score</label></div>
     </div>
     <p class="count" id="count"></p>
     <div class="grid" id="grid"></div>
     <div class="more"><button class="btn ghost" id="more">Show more</button></div>
-  </section>
-
-  <section class="sec" id="score">
-    <div class="sec-head"><h2>How the honesty score works</h2><span class="eyebrow">PolitiFact data · checked Dec 20, 2026</span></div>
-    <div class="method">
-      <div>
-        <p style="margin-top:0">PolitiFact rates individual statements on a six-step scale from True to Pants on Fire. I give each rating a value, average them across everything PolitiFact has rated for that person, and scale the result to 1 through 10.</p>
-        <div class="formula">score = 1 + 9 × (sum of rating values ÷ number of ratings)<br>shown only when the person has 5 or more ratings</div>
-        <p class="small muted">Example, Chuck Schumer has 29 ratings. The values add up to 16.8, so the average is 0.58 and the score is 1 + 9 × 0.58 = 6.2.</p>
-      </div>
-      <div>
-        <table class="weights">
-          <tr><th>PolitiFact rating</th><th style="text-align:right">Value</th></tr>
-          <tr><td>True</td><td>1.0</td></tr><tr><td>Mostly True</td><td>0.8</td></tr><tr><td>Half True</td><td>0.6</td></tr>
-          <tr><td>Mostly False</td><td>0.4</td></tr><tr><td>False</td><td>0.2</td></tr><tr><td>Pants on Fire</td><td>0.0</td></tr>
-        </table>
-      </div>
-    </div>
-    <h3 style="margin-top:34px">What it can and can't tell you</h3>
-    <ul class="small muted" style="max-width:820px;padding-left:20px">
-      <li>It measures the accuracy of the statements PolitiFact chose to check, not every statement a person has made. PolitiFact tends to check claims that are newsworthy or sound questionable.</li>
-      <li>People with more ratings have more reliable scores. Under 20 ratings, the card says the score is based on a small sample.</li>
-      <li>PolitiFact started in 2007, so earlier officeholders have no score. Most House members have never been rated enough times to get one.</li>
-      <li>The same formula is applied to everyone, regardless of party.</li>
-      <li>Scores are loaded so far for recent presidents and vice presidents, my area's current members and past senators from New York who have PolitiFact records. More will be added over time.</li>
-    </ul>
   </section>
 
   <section class="sec" id="votes">
@@ -150,7 +123,6 @@
     <h2>Sources</h2>
     <ul class="src">
       <li>Officeholders and terms, the congress-legislators dataset from the unitedstates project on GitHub, built from the official Biographical Directory of the U.S. Congress</li>
-      <li>Honesty scores, PolitiFact Truth-O-Meter scorecards for each person, retrieved December 2026</li>
       <li>2025 votes, Office of the Clerk of the U.S. House (roll calls 23, 70, 190 and 285) and U.S. Senate vote records, with reporting from CBS News, NBC News, Axios, ABC News and the Deseret News</li>
       <li>Campaign finance, Federal Election Commission filings via the FEC, ProPublica's FEC Itemizer and Legilist</li>
     </ul>
@@ -196,23 +168,6 @@ const VOTES=[
    note:"Eight senators who caucus with Democrats and six House Democrats voted yes. Democrats who voted no wanted an extension of the Affordable Care Act tax credits in the deal."}];
 
 const TODAY="2026-12-20";
-// PolitiFact scorecards: [True, Mostly True, Half True, Mostly False, False, Pants on Fire]
-const PF={
-  "Donald J. Trump":{c:[36,87,136,227,466,231],u:"https://www.politifact.com/personalities/donald-trump/"},
-  "O000167":{c:[124,165,163,71,71,9],u:"https://www.politifact.com/personalities/barack-obama/"},
-  "B000444":{c:[27,77,79,60,65,7],u:"https://www.politifact.com/personalities/joe-biden/"},
-  "H001075":{c:[8,20,9,16,12,0],u:"https://www.politifact.com/personalities/kamala-harris/"},
-  "P000587":{c:[5,7,22,14,25,2],u:"https://www.politifact.com/personalities/mike-pence/"},
-  "V000137":{c:[1,2,2,9,16,4],u:"https://www.politifact.com/personalities/jd-vance/"},
-  "S000148":{c:[3,9,6,5,5,1],u:"https://www.politifact.com/personalities/charles-schumer/"},
-  "G000555":{c:[5,7,4,5,0,1],u:"https://www.politifact.com/personalities/kirsten-gillibrand/"},
-  "T000478":{c:[0,1,2,1,0,3],u:"https://www.politifact.com/personalities/claudia-tenney/"},
-  "C001041":{c:[72,76,70,43,31,9],u:"https://www.politifact.com/personalities/hillary-clinton/"}
-};
-const W=[1,.8,.6,.4,.2,0], RN=["True","Mostly True","Half True","Mostly False","False","Pants on Fire"];
-const RC=["#2f6b3f","#6f9a5c","#c9b458","#d98d4a","#c2552f","#8a2a1f"];
-function score(key){ const p=PF[key]; if(!p) return null; const n=p.c.reduce((a,b)=>a+b,0); if(n<5) return {n,p,s:null};
-  const v=p.c.reduce((a,c,i)=>a+c*W[i],0); return {n,p,s:Math.round((1+9*v/n)*10)/10}; }
 const ST={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",DC:"District of Columbia",PR:"Puerto Rico",GU:"Guam",VI:"U.S. Virgin Islands",AS:"American Samoa",MP:"Northern Mariana Islands",DK:"Dakota Territory",OL:"Orleans Territory",PI:"Philippines"};
 const PCOL={Democrat:"#2b4f80",Republican:"#a8322c",Whig:"#b07a1e",Federalist:"#2f6b3f",Independent:"#6a4f87"};
 const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
@@ -260,11 +215,7 @@ function memberCards(chamber,state,dist){
   }
   return out.sort((a,c)=>a.start>c.start?-1:a.start<c.start?1:0);
 }
-function hsBlock(c){
-  const s=score(c.key);
-  if(!s||s.s===null) return `<div class="hs none"><small>${s?`Only ${s.n} fact-check${s.n===1?"":"s"}, not enough for a score`:"No honesty score on file yet"}</small></div>`;
-  return `<div class="hs"><b>${s.s.toFixed(1)}</b><small>Honesty score out of 10<br>From ${s.n} PolitiFact ratings${s.n<20?" · small sample":""}</small></div>`;
-}
+function hsBlock(c){ return ""; }
 function cardHTML(c,i){
   return `<button class="card pc" data-i="${i}" style="--pc:${PCOL[c.party]||"#6b6458"}"><div class="bar"></div><div class="in">
     ${c.now?'<span class="chip now">Serving</span>':""}
@@ -273,8 +224,8 @@ function cardHTML(c,i){
     ${hsBlock(c)}</div></button>`;
 }
 function filtered(){
-  const q=document.getElementById("q").value.trim().toLowerCase(), only=document.getElementById("scored").checked;
-  return cards.filter(c=>(!q||c.name.toLowerCase().includes(q))&&(!only||(score(c.key)&&score(c.key).s!==null)));
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  return cards.filter(c=>(!q||c.name.toLowerCase().includes(q)));
 }
 function render(){
   const list=filtered(), g=document.getElementById("grid");
@@ -284,19 +235,11 @@ function render(){
   g.querySelectorAll(".pc").forEach(b=>b.onclick=()=>openCard(cards[+b.dataset.i]));
 }
 function openCard(c){
-  const s=score(c.key), area=window.AREA_VOTES&&window.AREA_VOTES[c.id];
-  let hs="";
-  if(s){ const n=s.n;
-    hs=`<h4>Honesty score</h4>${s.s!==null?`<div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:var(--serif);font-size:40px;line-height:1">${s.s.toFixed(1)}</span><span class="muted">out of 10, from ${n} PolitiFact ratings${n<20?" (small sample)":""}</span></div>`:`<p class="muted">Only ${n} rating${n===1?"":"s"}, below the minimum of 5 for a score.</p>`}
-      <div class="scorebar">${s.p.c.map((v,i)=>v?`<i style="width:${v/n*100}%;background:${RC[i]}" title="${RN[i]}: ${v}"></i>`:"").join("")}</div>
-      <table style="font-size:14px">${s.p.c.map((v,i)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;background:${RC[i]};margin-right:8px;border-radius:2px"></span>${RN[i]}</td><td style="text-align:right">${v}</td></tr>`).join("")}</table>
-      <p class="small"><a href="${s.p.u}" target="_blank" rel="noopener">See every rating on PolitiFact</a></p>`;
-  } else hs=`<h4>Honesty score</h4><p class="muted small">No PolitiFact record has been added for this person yet. Many officeholders, including everyone before 2007, have never been rated.</p>`;
+  const area=window.AREA_VOTES&&window.AREA_VOTES[c.id];
   document.getElementById("dlb").innerHTML=`<button class="x" aria-label="Close">×</button>
     <div class="eyebrow">${esc(c.role)}</div><h2>${esc(c.name)}</h2>
     <div class="muted"><span style="color:${PCOL[c.party]||"#6b6458"};font-weight:500">${esc(c.partyText)}</span> · ${c.served}</div>
     <h4>Overview</h4><dl class="kv">${c.facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-    ${hs}
     ${area&&c.now?area:""}
     <h4>Terms on record</h4><ol class="terms">${c.terms.map(([a,b])=>`<li>${a} <em>· ${esc(b)}</em></li>`).join("")}</ol>
     ${/^[A-Z]\d{6}$/.test(c.id)?`<p class="small" style="margin-top:16px"><a href="https://bioguide.congress.gov/search/bio/${c.id}" target="_blank" rel="noopener">Official biography on bioguide.congress.gov</a></p>`:""}`;
@@ -327,7 +270,6 @@ async function boot(){
   fs.onchange=()=>{fillDistricts();rebuild();};
   document.getElementById("fdist").onchange=rebuild;
   document.getElementById("q").oninput=()=>{shown=24;render();};
-  document.getElementById("scored").onchange=()=>{shown=24;render();};
   document.getElementById("more").onclick=()=>{shown+=24;render();};
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); deck=b.dataset.d; rebuild();});
   rebuild();
