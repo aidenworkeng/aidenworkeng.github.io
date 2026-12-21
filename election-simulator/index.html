@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Rerun · Election Simulator</title>
-<meta name="description" content="Rerun any U.S. presidential election from 2008 to 2024. Real county results, a live map, and candidates you build yourself.">
+<meta name="description" content="Rerun real U.S. elections for president, Senate, governor and House. Real results, a live map, and candidates you build yourself.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -118,6 +118,11 @@
   ol.how li{margin:5px 0}
   .src{font-size:14px}
   footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink2);padding-top:14px}
+  .btn.run{background:var(--R);border-color:var(--R);font-size:14px;padding:9px 16px;letter-spacing:.03em}
+  .btn.run:disabled{opacity:.6}
+  .stalebadge{position:absolute;z-index:5;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;padding:7px 12px;white-space:nowrap}
+  .seats{display:grid;grid-template-columns:repeat(29,1fr);gap:2px;margin:10px 0 4px}
+  .seats i{display:block;aspect-ratio:1}
   .loading{font-family:var(--mono);font-size:13px;padding:60px 0;text-align:center}
 </style>
 </head>
@@ -125,27 +130,31 @@
 <div class="wrap">
   <a class="back" href="../">← aiden's projects</a>
   <header class="mast"><h1>The Rerun</h1></header>
-  <div class="dateline"><span>Election simulator</span><span id="dl-year">Presidential elections, 2008 to 2024</span><span>By Aiden Huff</span></div>
+  <div class="dateline"><span>Election simulator</span><span id="dl-year">President, Senate, governor and House</span><span>By Aiden Huff</span></div>
 
-  <p class="lede">Pick a year and every county in the country starts from how it really voted. Then change the candidates. Move their positions on the issues voters cared about that year, type in your own policies, and watch the map redraw itself county by county.</p>
+  <p class="lede">Pick a race and a year, and everything starts from how it really went. President back to 2008 county by county, the Senate back to 1976, governors back to 1996, and every House seat. Change the candidates and their platforms, then hit Run and watch the map fill in like election night.</p>
 
   <div class="bar-ctrl">
-    <div class="ctl"><label for="year">Election</label>
+    <div class="ctl"><label>Race</label>
+      <div class="seg" id="office"><button data-o="pres" class="on">President</button><button data-o="sen">Senate</button><button data-o="gov">Governor</button><button data-o="house">House</button></div></div>
+    <div class="ctl"><label for="year">Year</label>
       <select id="year"></select></div>
     <div class="ctl search"><label for="q">Jump to a state or county</label>
       <input id="q" type="text" placeholder="Try Niagara, NY" autocomplete="off"><div class="sugg" id="sugg"></div></div>
     <div class="ctl"><label>Map shows</label>
       <div class="seg" id="mode"><button data-m="sim" class="on">Your sim</button><button data-m="real">Real result</button><button data-m="shift">Change</button></div></div>
-    <div class="ctl"><label>Detail</label>
+    <div class="ctl" id="detailw"><label>Detail</label>
       <div class="seg" id="detail"><button data-d="states" class="on">States</button><button data-d="counties">Counties</button></div></div>
     <div class="ctl"><label for="mood">National mood <span id="moodv">even</span></label>
       <input id="mood" type="range" min="-10" max="10" step="0.5" value="0" style="width:170px"></div>
-    <div class="ctl"><button class="btn ghost" id="reset">Reset to real candidates</button></div>
+    <div class="ctl"><button class="btn run" id="runbtn">Run the election</button></div>
+    <div class="ctl"><button class="btn ghost" id="reset">Reset</button></div>
   </div>
 
   <div class="main">
     <div class="mapcol">
       <div class="maptools"><span class="where" id="where">United States</span><button class="btn ghost" id="up" style="display:none">← Whole country</button></div>
+      <div class="stalebadge" id="stalebadge" style="display:none">You changed something. Hit <b>Run the election</b> to count the votes.</div>
       <div id="mapbox"><div class="loading">Loading 3,100 counties…</div></div>
       <div class="legend"><span id="lg-l">R +40</span><span class="grad" id="grad"></span><span id="lg-r">D +40</span><span id="lg-note" style="margin-left:8px;color:var(--ink2)">click a state to zoom in</span></div>
     </div>
@@ -163,18 +172,20 @@
     <div>
       <h3>How it works</h3>
       <ol class="how">
-        <li>Every county starts from its real two-party result that year.</li>
+        <li>Every county, state or district starts from its real two-party result that year.</li>
         <li>From that result, the model guesses where the typical voter there sits, from very liberal to very conservative.</li>
         <li>On each issue, it checks whether your candidates moved closer to or farther from that voter than the real candidates were. Issues voters cared about more count for more.</li>
         <li>Then it adds the national mood, each campaign's strength, and any extra policies you typed in.</li>
-        <li>It reruns the whole election 2,000 times with polling-sized errors to get each side's chance of winning.</li>
+        <li>It reruns the whole election 2,000 times with polling-sized errors to get each side's chance of winning. Hit Run and the results come in state by state, east to west.</li>
       </ol>
       <p class="fine">If you change nothing, you get the real result back. Every difference you see comes from something you changed.</p>
     </div>
     <div>
       <h3>What it can't do</h3>
       <ul class="fine" style="padding-left:18px;margin:6px 0">
-        <li>It only models the two major parties.</li>
+        <li>It only models the two major parties. Races an independent won, or where one party had nobody on the ballot, stay as they really went.</li>
+        <li>Senate, governor and House results are statewide or district totals, so those maps color whole states. The House map shows each state's seat split.</li>
+        <li>The House file is missing 1982 through 1996, so those years aren't here yet. Nothing after 2024 is in the data yet either.</li>
         <li>Maine and Nebraska split some electoral votes by district. Here they go winner-take-all.</li>
         <li>Alaska doesn't report by borough, so it runs as one statewide unit.</li>
         <li>The 2016 county file is an election-night count that misses some late ballots, mostly in California. No state's winner changes because of it.</li>
@@ -187,7 +198,8 @@
   <section style="padding:16px 0 6px;border-bottom:1px solid var(--ink)">
     <h3>Sources</h3>
     <ul class="src">
-      <li>County results 2008 to 2024, the US County Level Election Results dataset by Tony McGovern on GitHub. Alaska statewide totals from the official state results.</li>
+      <li>Senate (1976 to 2024), governor (1996 to 2024) and House results, FiveThirtyEight's election-results dataset on GitHub, built from official state results.</li>
+      <li>Presidential county results 2008 to 2024, the US County Level Election Results dataset by Tony McGovern on GitHub. Alaska statewide totals from the official state results.</li>
       <li>County and state shapes, the us-atlas project, built from U.S. Census Bureau cartographic boundary files.</li>
       <li>Voter issues, Pew Research Center surveys on top voting issues for 2008, 2012, 2016, 2020 and 2024, and Gallup's 2024 survey on the issues most important to the presidential vote.</li>
       <li>Electoral votes, the apportionments after the 2000, 2010 and 2020 censuses.</li>
@@ -303,25 +315,51 @@ const LIB = [
   {re:/social security|medicare cuts|protect medicare/i,k:"other",d:-.3,p:.3,l:"Protect Social Security",t:"Protect Social Security and Medicare from cuts."}
 ];
 const K = 0.035, EXTRA_W = 0.06;
+const GENERIC = [
+  {k:"econ",n:"Economy",w:.30,D:-1,R:1},{k:"health",n:"Health care",w:.20,D:-1,R:1},
+  {k:"foreign",n:"Foreign policy",w:.20,D:-1,R:1},{k:"crime",n:"Crime",w:.15,D:-1,R:1},{k:"deficit",n:"Taxes and spending",w:.15,D:-1,R:1}];
+const OFFICES = {pres:"President",sen:"Senate",gov:"Governor",house:"House"};
+const NEUTRAL="#e4ddcc", NORACE="#d3cbb8", IND="#6a4f87";
 
 /* ---------- state ---------- */
-let RES, TOPO, YI=4, YEAR=2024, mode="sim", detail="states", selState=null, selCounty=null;
+let RES, TOPO, RACES, OFFICE="pres", YI=4, YEAR=2024, mode="sim", detail="states", selState=null, selCounty=null, selRace=null;
 const cand = {D:{}, R:{}};
-let sim = null;
+const raceAdj = {};          // per-race candidate strength
+let sim=null, shown=null;    // shown = the result currently on the map (last run)
+let stale=false, anim=null, revealed=null;
+const A2F = {};              // state abbr -> fips
 const fmtPct = x => (x*100).toFixed(1)+"%";
-const mStr = m => m===0?"Even":(m>0?"D +":"R +")+Math.abs(m*100).toFixed(1);
+const mStr = m => Math.abs(m)<0.0005?"Even":(m>0?"D +":"R +")+Math.abs(m*100).toFixed(1);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const voterPos = s => clamp((0.5-s)*6.5,-2,2);
 function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 function Phi(z){const t=1/(1+.2316419*Math.abs(z));const d=.3989423*Math.exp(-z*z/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
 const color = m => d3.interpolateRdBu(clamp(0.5+m*1.15,0.04,0.96));
 const shiftColor = m => d3.interpolatePuOr(clamp(0.5-m*4,0.05,0.95));
+const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+
+/* ---------- years and issues ---------- */
+function yearsFor(o){
+  if(o==="pres") return Object.keys(YEARS).map(Number).sort((a,b)=>b-a);
+  const key=o==="sen"?"senate":o==="gov"?"gubernatorial":"house";
+  return Object.keys(RACES[key]).map(Number).filter(y=>o!=="house"||(y%2===0&&y!==1982)).sort((a,b)=>b-a);
+}
+function issuesFor(){
+  if(OFFICE==="pres") return {list:YEARS[YEAR].issues,src:"year"};
+  const py=[2008,2012,2016,2020,2024].find(p=>p>=YEAR&&p-YEAR<4);
+  if(py) return {list:YEARS[py].issues.map(i=>({...i,D:-1,R:1})),src:py};
+  return {list:GENERIC,src:"generic"};
+}
+function sideName(p){ return OFFICE==="pres"? (cand[p].name||(p==="D"?"Democrat":"Republican")) : (p==="D"?"Democrats":"Republicans"); }
+function last(n){ const parts=n.trim().replace(/,? (Jr\.?|Sr\.?|II|III|IV)$/,"").split(/\s+/); return parts[parts.length-1]; }
 
 function initCands(){
-  const Y=YEARS[YEAR];
+  const iss=issuesFor().list;
   for(const p of ["D","R"]){
-    cand[p]={name:Y[p],pos:{},strength:0,text:cand[p].keep?cand[p].text:"",policies:[],extended:false};
-    for(const is of Y.issues) cand[p].pos[is.k]=is[p];
+    const t=cand[p].text||"";
+    cand[p]={name:OFFICE==="pres"?YEARS[YEAR][p]:(p==="D"?"Democrats":"Republicans"),pos:{},strength:0,text:t,policies:[],miss:[]};
+    for(const is of iss) cand[p].pos[is.k]=is[p];
+    if(t){ const r=parsePolicies(t); cand[p].policies=r.out; cand[p].miss=r.miss; }
   }
 }
 function parsePolicies(text){
@@ -329,24 +367,40 @@ function parsePolicies(text){
   const out=[], miss=[];
   for(const s of parts){
     let hit=false;
-    for(const L of LIB){ if(L.re.test(s) && !out.some(o=>o.L===L)){ out.push({L,src:s}); hit=true; } else if(L.re.test(s)) hit=true; }
+    for(const L of LIB){ if(L.re.test(s)){ hit=true; if(!out.some(o=>o.L===L)) out.push({L,src:s}); } }
     if(!hit) miss.push(s);
   }
   return {out,miss};
 }
 function effPositions(p){
-  const Y=YEARS[YEAR], pos={}, extra={}; let pop=0;
-  for(const is of Y.issues) pos[is.k]=cand[p].pos[is.k];
+  const iss=issuesFor().list, pos={}, extra={}; let pop=0;
+  for(const is of iss) pos[is.k]=cand[p].pos[is.k];
   for(const {L} of cand[p].policies){
     if(L.k in pos) pos[L.k]=clamp(pos[L.k]+L.d*0.5,-2,2);
     else extra[L.k]=(extra[L.k]||0)+L.d*0.5;
-    pop+= (L.p||0);
+    pop+=(L.p||0);
   }
   return {pos,extra,pop:Math.min(pop,1.5)};
 }
+/* ---------- units for each office ---------- */
+function racesNow(){
+  const key=OFFICE==="sen"?"senate":OFFICE==="gov"?"gubernatorial":"house";
+  const rs=(RACES[key][YEAR]||[]).filter(r=>A2F[r[0]]&&(OFFICE!=="house"||r[2]===0));
+  return rs.map(r=>{
+    const [st,seat,special,cs]=r;
+    const D=cs.find(c=>c[1]==="D"), R=cs.find(c=>c[1]==="R"), W=cs.find(c=>c[3])||cs[0];
+    const id=`${st}|${seat}|${special}`;
+    const tot=cs.reduce((s,c)=>s+c[2],0);
+    let fixed=null;
+    if(!D||!R||!D[2]||!R[2]) fixed=W[1]==="D"||W[1]==="R"?W[1]:"I";
+    else if(W[1]!=="D"&&W[1]!=="R") fixed="I";
+    const s0 = fixed? (fixed==="D"?1:fixed==="R"?0:.5) : D[2]/(D[2]+R[2]);
+    return {id,st,fips:A2F[st],seat,special,cs,D,R,W,fixed,s0,w:tot};
+  });
+}
 /* ---------- simulation ---------- */
 function run(){
-  const Y=YEARS[YEAR], iss=Y.issues;
+  const iss=issuesFor().list;
   const eD=effPositions("D"), eR=effPositions("R");
   const extraKeys=[...new Set([...Object.keys(eD.extra),...Object.keys(eR.extra)])];
   const mood=+document.getElementById("mood").value/200;
@@ -364,34 +418,54 @@ function run(){
     }
     return {v, fit:K*(fu-fd), mood, str, pop};
   }
-  const counties={}, states={};
-  for(const sid in RES.states) states[sid]={W:0,S:0,real:0};
-  for(const f in RES.counties){
-    const r=RES.counties[f], d=r[2*YI], rr=r[2*YI+1], w=d+rr; if(!w) continue;
-    const s0=d/w, P=parts(s0), s=clamp(s0+P.fit+P.mood+P.str+P.pop,.02,.98);
-    counties[f]={s0,s,w,P};
-    const st=states[f.slice(0,2)]; if(st){st.W+=w;st.S+=w*s;st.real+=w*s0;}
+  const out={office:OFFICE,year:YEAR};
+  if(OFFICE==="pres"){
+    const counties={}, states={};
+    for(const sid in RES.states) states[sid]={W:0,S:0,real:0};
+    for(const f in RES.counties){
+      const r=RES.counties[f], d=r[2*YI], rr=r[2*YI+1], w=d+rr; if(!w) continue;
+      const s0=d/w, P=parts(s0), s=clamp(s0+P.fit+P.mood+P.str+P.pop,.02,.98);
+      counties[f]={s0,s,w,P};
+      const st=states[f.slice(0,2)]; if(st){st.W+=w;st.S+=w*s;st.real+=w*s0;}
+    }
+    for(const sid in RES.states){
+      const st=states[sid], t=RES.states[sid].t;
+      if(sid==="02"||!st.W){ const w=t[2*YI]+t[2*YI+1], s0=t[2*YI]/w, P=parts(s0); st.W=w; st.real=s0*w; st.S=clamp(s0+P.fit+P.mood+P.str+P.pop,.02,.98)*w; st.P=P; }
+      st.s=st.S/st.W; st.s0=st.real/st.W; st.ev=RES.states[sid].ev[YI];
+    }
+    const N=2000, sids=Object.keys(states); let dW=0,tie=0; const stW={}; sids.forEach(s=>stW[s]=0);
+    for(let i=0;i<N;i++){ const nat=randn()*0.025; let ev=0;
+      for(const s of sids){ if(states[s].s+nat+randn()*0.02>0.5){ev+=states[s].ev;stW[s]++;} }
+      if(ev>=270)dW++; else if(ev===269)tie++; }
+    sids.forEach(s=>states[s].pD=stW[s]/N);
+    let evD=0,evD0=0,vD=0,vW=0,vD0=0;
+    for(const s of sids){const st=states[s]; if(st.s>.5)evD+=st.ev; if(st.s0>.5)evD0+=st.ev; vD+=st.S; vW+=st.W; vD0+=st.real;}
+    Object.assign(out,{counties,states,evD,evD0,pD:dW/N,pTie:tie/N,popD:vD/vW,popD0:vD0/vW});
+  } else {
+    const races=racesNow();
+    for(const r of races){
+      if(r.fixed){ r.s=r.s0; r.win=r.fixed; r.win0=r.fixed; r.P=null; continue; }
+      const P=parts(r.s0), adj=raceAdj[`${OFFICE}|${YEAR}|${r.id}`]||{D:0,R:0};
+      P.race=(adj.D-adj.R)*0.006;
+      r.P=P; r.s=clamp(r.s0+P.fit+P.mood+P.str+P.pop+P.race,.02,.98);
+      r.win=r.s>.5?"D":"R"; r.win0=r.s0>.5?"D":"R";
+    }
+    const N=2000; let dMaj=0; const dist=[];
+    for(let i=0;i<N;i++){ const nat=randn()*0.025; let d=0;
+      for(const r of races){ if(r.fixed){ if(r.fixed==="D")d++; continue; } if(r.s+nat+randn()*0.03>0.5) d++; }
+      dist.push(d); if(OFFICE==="house"&&d>=218) dMaj++; }
+    dist.sort((a,b)=>a-b);
+    for(const r of races) r.pD = r.fixed? (r.fixed==="D"?1:0) : Phi((r.s-.5)/Math.sqrt(.025*.025+.03*.03));
+    const cnt=k=>races.filter(r=>r.win===k).length, cnt0=k=>races.filter(r=>r.win0===k).length;
+    const byState={};
+    for(const r of races){ (byState[r.fips]=byState[r.fips]||[]).push(r); }
+    Object.assign(out,{races,byState,D:cnt("D"),R:cnt("R"),I:cnt("I"),D0:cnt0("D"),R0:cnt0("R"),I0:cnt0("I"),
+      pMaj:dMaj/N, lo:dist[Math.floor(N*.1)], hi:dist[Math.floor(N*.9)]});
   }
-  for(const sid in RES.states){
-    const st=states[sid], t=RES.states[sid].t;
-    if(sid==="02"||!st.W){ const w=t[2*YI]+t[2*YI+1], s0=t[2*YI]/w, P=parts(s0); st.W=w; st.real=s0*w; st.S=clamp(s0+P.fit+P.mood+P.str+P.pop,.02,.98)*w; st.P=P; }
-    st.s=st.S/st.W; st.s0=st.real/st.W; st.ev=RES.states[sid].ev[YI];
-  }
-  // Monte Carlo
-  const N=2000, sids=Object.keys(states); let dW=0,tie=0; const stW={};
-  sids.forEach(s=>stW[s]=0);
-  for(let i=0;i<N;i++){
-    const nat=randn()*0.025; let ev=0;
-    for(const s of sids){ if(states[s].s+nat+randn()*0.02>0.5){ev+=states[s].ev;stW[s]++;} }
-    if(ev>=270)dW++; else if(ev===269)tie++;
-  }
-  sids.forEach(s=>states[s].pD=stW[s]/N);
-  let evD=0,evD0=0,vD=0,vW=0,vD0=0;
-  for(const s of sids){const st=states[s]; if(st.s>.5)evD+=st.ev; if(st.s0>.5)evD0+=st.ev; vD+=st.S; vW+=st.W; vD0+=st.real;}
-  sim={counties,states,evD,evD0,pD:dW/N,pTie:tie/N,popD:vD/vW,popD0:vD0/vW};
+  sim=out; return out;
 }
 /* ---------- map ---------- */
-let svg,gAll,cPaths,stPaths,selPath,pathGen,zoom,stateFeat={},countyFeat={};
+let svg,gAll,cPaths,stPaths,selPath,pathGen,zoom,stateFeat={},countyFeat={},centroidX={};
 function buildMap(){
   const box=document.getElementById("mapbox"); box.innerHTML="";
   svg=d3.select(box).append("svg").attr("id","map").attr("viewBox","0 0 975 610");
@@ -399,10 +473,13 @@ function buildMap(){
   pathGen=d3.geoPath();
   const cf=topojson.feature(TOPO,TOPO.objects.counties).features.filter(f=>RES.states[f.id.slice(0,2)]);
   const sf=topojson.feature(TOPO,TOPO.objects.states).features.filter(f=>RES.states[f.id]);
-  sf.forEach(f=>stateFeat[f.id]=f); cf.forEach(f=>countyFeat[f.id]=f);
+  sf.forEach(f=>{stateFeat[f.id]=f; centroidX[f.id]=pathGen.centroid(f)[0];});
+  cf.forEach(f=>{countyFeat[f.id]=f; centroidX[f.id]=pathGen.centroid(f)[0];});
+  // Alaska and Hawaii close last, like the real night
+  centroidX["02"]=-200; centroidX["15"]=-300;
   cPaths=gAll.append("g").selectAll("path").data(cf).join("path").attr("class","c").attr("d",pathGen)
     .on("mousemove",(e,f)=>tipCounty(e,f)).on("mouseleave",hideTip)
-    .on("click",(e,f)=>{ if(selState===f.id.slice(0,2)) pickCounty(f.id); else pickState(f.id.slice(0,2)); });
+    .on("click",(e,f)=>{ const sid=f.id.slice(0,2); if(OFFICE==="pres"&&selState===sid) pickCounty(f.id); else pickState(sid); });
   gAll.append("path").datum(topojson.mesh(TOPO,TOPO.objects.states,(a,b)=>a!==b)).attr("class","s").attr("d",pathGen);
   stPaths=gAll.append("g").selectAll("path").data(sf).join("path").attr("class","st").attr("d",pathGen)
     .on("mousemove",(e,f)=>tipState(e,f.id)).on("mouseleave",hideTip).on("click",(e,f)=>pickState(f.id));
@@ -410,51 +487,79 @@ function buildMap(){
   zoom=d3.zoom().scaleExtent([1,40]).on("zoom",e=>{gAll.attr("transform",e.transform); gAll.selectAll(".s").attr("stroke-width",0.9/e.transform.k); selPath.attr("stroke-width",1.6/e.transform.k); cPaths.attr("stroke-width",0.25/e.transform.k);});
   svg.call(zoom).on("wheel.zoom",null).on("dblclick.zoom",null);
 }
-function valFor(s,s0){ return mode==="real"? color(2*s0-1) : mode==="shift"? shiftColor(s-s0) : color(2*s-1); }
+function fillFor(s,s0){ return mode==="real"? color(2*s0-1) : mode==="shift"? shiftColor(s-s0) : color(2*s-1); }
+function raceFill(rs){
+  if(!rs||!rs.length) return NORACE;
+  if(OFFICE==="house"){
+    const n=rs.length, d=rs.filter(r=>(mode==="real"?r.win0:r.win)==="D").length, rr=rs.filter(r=>(mode==="real"?r.win0:r.win)==="R").length;
+    if(mode==="shift"){ const d0=rs.filter(r=>r.win0==="D").length; return shiftColor((d-d0)/n*0.25); }
+    return n===rs.filter(r=>r.fixed==="I").length? IND : color((d-rr)/n*0.42);
+  }
+  const r=rs.find(x=>!x.special)||rs[0];
+  if(r.fixed==="I") return IND;
+  return fillFor(r.s,r.s0);
+}
+function unitFill(f){
+  const sid=f.id.slice(0,2), S=shown;
+  if(revealed && !revealed.has(OFFICE==="pres"&&useCounties()?f.id:sid)) return NEUTRAL;
+  if(OFFICE==="pres"){
+    const c=S.counties[f.id], st=S.states[sid];
+    if(!useCounties()||sid==="02"||!c) return fillFor(st.s,st.s0);
+    return fillFor(c.s,c.s0);
+  }
+  return raceFill(S.byState[sid]);
+}
+function useCounties(){ return OFFICE==="pres"&&(detail==="counties"||selState); }
 function paint(){
-  const showC = detail==="counties"||selState;
-  d3.select("#map").classed("showc",!!showC);
-  cPaths.attr("fill",f=>{
-    const sid=f.id.slice(0,2), c=sim.counties[f.id], st=sim.states[sid];
-    let fill;
-    if(!showC || sid==="02" || !c) fill=valFor(st.s,st.s0);
-    else fill=valFor(c.s,c.s0);
-    return fill;
-  }).attr("opacity",f=>selState && f.id.slice(0,2)!==selState?0.28:1);
-  stPaths.style("display",selState?"none":null);
-  if(selState){ const others=stPaths; }
+  d3.select("#map").classed("showc",useCounties());
+  cPaths.attr("fill",unitFill).attr("opacity",f=>selState && f.id.slice(0,2)!==selState?0.28:1);
+  stPaths.style("display",(selState&&OFFICE==="pres")?"none":null);
   selPath.attr("d", selCounty&&countyFeat[selCounty]? pathGen(countyFeat[selCounty]) : selState? pathGen(stateFeat[selState]) : null);
   const g=document.getElementById("grad");
-  if(mode==="shift"){ g.style.background=`linear-gradient(90deg,${shiftColor(-.12)},${shiftColor(0)},${shiftColor(.12)})`; document.getElementById("lg-l").textContent="moved R 12"; document.getElementById("lg-r").textContent="moved D 12"; }
-  else { g.style.background=`linear-gradient(90deg,${color(-.4)},${color(-.15)},${color(0)},${color(.15)},${color(.4)})`; document.getElementById("lg-l").textContent="R +40"; document.getElementById("lg-r").textContent="D +40"; }
-  document.getElementById("lg-note").textContent = selState? "click a county for details" : "click a state to zoom in";
+  if(mode==="shift"){ g.style.background=`linear-gradient(90deg,${shiftColor(-.12)},${shiftColor(0)},${shiftColor(.12)})`; lg("moved R","moved D"); }
+  else if(OFFICE==="house"){ g.style.background=`linear-gradient(90deg,${color(-.42)},${color(0)},${color(.42)})`; lg("all seats R","all seats D"); }
+  else { g.style.background=`linear-gradient(90deg,${color(-.4)},${color(-.15)},${color(0)},${color(.15)},${color(.4)})`; lg("R +40","D +40"); }
+  document.getElementById("lg-note").textContent = OFFICE==="sen"||OFFICE==="gov"? "gray, no race · purple, independent won" : selState? (OFFICE==="pres"?"click a county for details":"pick a race on the right") : "click a state to zoom in";
+  document.getElementById("stalebadge").style.display = stale&&mode!=="real"&&!anim ? "" : "none";
 }
+function lg(a,b){ document.getElementById("lg-l").textContent=a; document.getElementById("lg-r").textContent=b; }
 function zoomTo(feat){
   const [[x0,y0],[x1,y1]]=pathGen.bounds(feat), k=Math.min(30,0.88/Math.max((x1-x0)/975,(y1-y0)/610));
   const t=d3.zoomIdentity.translate(975/2,610/2).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
   svg.transition().duration(650).call(zoom.transform,t);
 }
-function pickState(sid){ selState=sid; selCounty=null; zoomTo(stateFeat[sid]); document.getElementById("up").style.display=""; refresh(); }
-function pickCounty(f){ const sid=f.slice(0,2); if(selState!==sid){selState=sid; zoomTo(stateFeat[sid]); document.getElementById("up").style.display="";} selCounty=f; refresh(); }
-function goUS(){ selState=null; selCounty=null; svg.transition().duration(650).call(zoom.transform,d3.zoomIdentity); document.getElementById("up").style.display="none"; refresh(); }
+function pickState(sid){ if(anim) return; selState=sid; selCounty=null; selRace=null; zoomTo(stateFeat[sid]); document.getElementById("up").style.display=""; refresh(); }
+function pickCounty(f){ if(anim) return; const sid=f.slice(0,2); if(selState!==sid){selState=sid; zoomTo(stateFeat[sid]); document.getElementById("up").style.display="";} selCounty=f; refresh(); }
+function goUS(){ selState=null; selCounty=null; selRace=null; svg.transition().duration(650).call(zoom.transform,d3.zoomIdentity); document.getElementById("up").style.display="none"; refresh(); }
 /* ---------- tooltips ---------- */
 const tip=document.getElementById("tip");
 function showTip(e,html){ tip.innerHTML=html; tip.style.display="block"; const x=Math.min(e.clientX+14,innerWidth-250); tip.style.left=x+"px"; tip.style.top=(e.clientY+14)+"px"; }
 function hideTip(){ tip.style.display="none"; }
 function line(s,s0){ return `Your sim <b class="${s>.5?'dtx':'rtx'}" style="font-size:14px">${mStr(2*s-1)}</b><br>Real <span class="${s0>.5?'dtx':'rtx'}">${mStr(2*s0-1)}</span>`; }
-function tipState(e,sid){ const st=sim.states[sid]; showTip(e,`<b>${RES.states[sid].n}</b> · ${st.ev} EV<br>${line(st.s,st.s0)}`); }
-function tipCounty(e,f){ const sid=f.id.slice(0,2); if(!selState&&detail==="states") return tipState(e,sid); const c=sim.counties[f.id]; if(!c) return tipState(e,sid);
+function tipState(e,sid){
+  if(revealed&&!revealed.has(sid)) return showTip(e,`<b>${RES.states[sid].n}</b><br>Not counted yet`);
+  if(OFFICE==="pres"){ const st=shown.states[sid]; return showTip(e,`<b>${RES.states[sid].n}</b> · ${st.ev} EV<br>${line(st.s,st.s0)}`); }
+  const rs=shown.byState[sid];
+  if(!rs) return showTip(e,`<b>${RES.states[sid].n}</b><br>No ${OFFICE==="gov"?"governor":"Senate"} race in ${YEAR}`);
+  if(OFFICE==="house"){ const d=rs.filter(r=>r.win==="D").length, r0=rs.filter(r=>r.win0==="D").length;
+    return showTip(e,`<b>${RES.states[sid].n}</b> · ${rs.length} seat${rs.length>1?"s":""}<br>Your sim <b class="dtx" style="font-size:14px">${d} D</b> · <b class="rtx" style="font-size:14px">${rs.filter(r=>r.win==="R").length} R</b><br>Real ${r0} D · ${rs.filter(r=>r.win0==="R").length} R`); }
+  showTip(e,`<b>${RES.states[sid].n}</b><br>`+rs.map(r=>r.fixed?`${r.W[0]} won${r.fixed==="I"?" as an independent":" with no real opponent"}`:`${last(r.D[0])} vs. ${last(r.R[0])}${r.special?" (special)":""}<br>${line(r.s,r.s0)}`).join("<br>"));
+}
+function tipCounty(e,f){ const sid=f.id.slice(0,2); if(OFFICE!=="pres"||!useCounties()) return tipState(e,sid);
+  if(revealed&&!revealed.has(f.id)) return showTip(e,`<b>${f.properties.name}, ${RES.states[sid].a}</b><br>Not counted yet`);
+  const c=shown.counties[f.id]; if(!c) return tipState(e,sid);
   showTip(e,`<b>${f.properties.name}, ${RES.states[sid].a}</b><br>${line(c.s,c.s0)}`); }
 /* ---------- side panel ---------- */
-function nm(p){ return cand[p].name||(p==="D"?"Democrat":"Republican"); }
-function last(n){ const parts=n.trim().split(/\s+/); return parts[parts.length-1]; }
+function nm(p){ return sideName(p); }
 function side(){
-  const el=document.getElementById("side"), Y=YEARS[YEAR];
-  if(selCounty && sim.counties[selCounty]) return sideCounty(el);
+  const el=document.getElementById("side");
+  if(anim) return;
+  if(OFFICE!=="pres") return sideRaces(el);
+  if(selCounty && shown.counties[selCounty]) return sideCounty(el);
   if(selState) return sideState(el);
-  const s=sim, evR=538-s.evD;
+  const s=shown, evR=538-s.evD;
   const flips=Object.entries(s.states).filter(([k,v])=>(v.s>.5)!==(v.s0>.5)).sort((a,b)=>b[1].ev-a[1].ev);
-  el.innerHTML=`<div class="kicker">${YEAR} · Your simulation</div>
+  el.innerHTML=`<div class="kicker">${YEAR} · President · ${stale?"last run":"your simulation"}</div>
    <div class="big"><span class="d">${last(nm("D"))} ${s.evD}</span> · <span class="r">${last(nm("R"))} ${evR}</span></div>
    <div class="evbar"><i style="width:${s.evD/538*100}%;background:var(--D)"></i><i style="flex:1;background:var(--R)"></i><span class="mid"></span></div>
    <div class="evlab"><span>${s.evD} electoral votes</span><span>270 to win</span><span>${evR}</span></div>
@@ -465,18 +570,18 @@ function side(){
      <div><div class="k">Really happened</div><div class="v">${s.evD0} · ${538-s.evD0} EV</div></div>
    </div>
    <h3>${flips.length? flips.length+" state"+(flips.length>1?"s":"")+" flipped from the real result" : "No states flipped yet"}</h3>
-   <div class="flips">${flips.length? flips.map(([k,v])=>`<span class="tag ${v.s>.5?'dtx':'rtx'}" data-s="${k}">${RES.states[k].a} → ${v.s>.5?'D':'R'}</span>`).join("") : "Change a candidate below, nudge the national mood, or type in some policies and watch states move."}</div>
+   <div class="flips">${flips.length? flips.map(([k,v])=>`<span class="tag ${v.s>.5?'dtx':'rtx'}" data-s="${k}">${RES.states[k].a} → ${v.s>.5?'D':'R'}</span>`).join("") : "Change a candidate below, nudge the national mood, or type in some policies, then hit Run."}</div>
    <p class="fine" style="margin-top:14px">${s.pTie>0.004?"Chance of a 269 to 269 tie, "+Math.round(s.pTie*1000)/10+"%. ":""}Win chances come from 2,000 reruns with polling-sized errors.</p>
    <h3 style="margin-top:14px">Closest states</h3>${closeTable()}`;
   el.querySelectorAll("[data-s]").forEach(t=>t.onclick=()=>pickState(t.dataset.s));
 }
 function closeTable(){
-  const rows=Object.entries(sim.states).sort((a,b)=>Math.abs(a[1].s-.5)-Math.abs(b[1].s-.5)).slice(0,8);
+  const rows=Object.entries(shown.states).sort((a,b)=>Math.abs(a[1].s-.5)-Math.abs(b[1].s-.5)).slice(0,8);
   return `<table><tr><th>State</th><th style="text-align:right">EV</th><th style="text-align:right">Sim</th><th style="text-align:right">Real</th></tr>${rows.map(([k,v])=>`<tr class="click" data-s="${k}"><td>${RES.states[k].n}</td><td class="n">${v.ev}</td><td class="n ${v.s>.5?'dtx':'rtx'}">${mStr(2*v.s-1)}</td><td class="n">${mStr(2*v.s0-1)}</td></tr>`).join("")}</table>`;
 }
 function sideState(el){
-  const st=sim.states[selState], S=RES.states[selState];
-  const cs=Object.entries(sim.counties).filter(([f])=>f.slice(0,2)===selState);
+  const st=shown.states[selState], S=RES.states[selState];
+  const cs=Object.entries(shown.counties).filter(([f])=>f.slice(0,2)===selState);
   const flips=cs.filter(([f,c])=>(c.s>.5)!==(c.s0>.5));
   const big=cs.sort((a,b)=>b[1].w-a[1].w).slice(0,10);
   const dCount=cs.filter(([f,c])=>c.s>.5).length;
@@ -497,11 +602,23 @@ function sideState(el){
    <table><tr><th>County</th><th style="text-align:right">Sim</th><th style="text-align:right">Real</th></tr>${big.map(([f,c])=>`<tr class="click" data-c="${f}"><td>${countyFeat[f]?countyFeat[f].properties.name:f}</td><td class="n ${c.s>.5?'dtx':'rtx'}">${mStr(2*c.s-1)}</td><td class="n">${mStr(2*c.s0-1)}</td></tr>`).join("")}</table>`}`;
   el.querySelectorAll("[data-c]").forEach(t=>t.onclick=()=>pickCounty(t.dataset.c));
 }
-function sideCounty(el){
-  const c=sim.counties[selCounty], sid=selCounty.slice(0,2), name=countyFeat[selCounty]?countyFeat[selCounty].properties.name:selCounty;
-  const pW=Phi((c.s-.5)/0.04), P=c.P;
-  const lean = c.P.v<-1.2?"very liberal":c.P.v<-0.4?"liberal":c.P.v<=0.4?"in the middle":c.P.v<=1.2?"conservative":"very conservative";
+function whyRows(P,s0,s){
   const pts=x=>(x>=0?"D +":"R +")+Math.abs(x*100).toFixed(1);
+  const lean = P.v<-1.2?"very liberal":P.v<-0.4?"liberal":P.v<=0.4?"in the middle":P.v<=1.2?"conservative":"very conservative";
+  return `<p class="fine" style="margin:0 0 4px">Based on how it really voted, the typical voter here sits ${lean}.</p>
+   <div class="why">
+     <div class="row"><span>Real ${YEAR} result</span><span>${mStr(2*s0-1)}</span></div>
+     <div class="row"><span>${OFFICE==="pres"?"Candidates'":"Party"} positions vs real ones</span><span>${pts(2*P.fit)}</span></div>
+     <div class="row"><span>National mood</span><span>${pts(2*P.mood)}</span></div>
+     <div class="row"><span>${OFFICE==="pres"?"Campaign":"Party"} strength</span><span>${pts(2*P.str)}</span></div>
+     ${P.race!==undefined?`<div class="row"><span>This race's candidates</span><span>${pts(2*P.race)}</span></div>`:""}
+     <div class="row"><span>Popular extra policies</span><span>${pts(2*P.pop)}</span></div>
+     <div class="row" style="border-bottom:1px solid var(--ink)"><b>Your sim</b><b>${mStr(2*s-1)}</b></div>
+   </div>`;
+}
+function sideCounty(el){
+  const c=shown.counties[selCounty], sid=selCounty.slice(0,2), name=countyFeat[selCounty]?countyFeat[selCounty].properties.name:selCounty;
+  const pW=Phi((c.s-.5)/0.04);
   el.innerHTML=`<div class="kicker">${YEAR} · ${RES.states[sid].n}</div>
    <div class="big" style="font-size:38px">${name}</div>
    <div class="evbar"><i style="width:${c.s*100}%;background:var(--D)"></i><i style="flex:1;background:var(--R)"></i><span class="mid"></span></div>
@@ -512,32 +629,88 @@ function sideCounty(el){
      <div><div class="k">Two-party votes</div><div class="v">${c.w.toLocaleString()}</div></div>
      <div><div class="k">${last(nm("D"))} win chance</div><div class="v">${Math.round(pW*100)}%</div></div>
    </div>
-   <h3>Why it moved</h3>
-   <p class="fine" style="margin:0 0 4px">Based on how it really voted, the typical voter here sits ${lean}.</p>
-   <div class="why">
-     <div class="row"><span>Real ${YEAR} result</span><span>${mStr(2*c.s0-1)}</span></div>
-     <div class="row"><span>Candidates' positions vs real ones</span><span>${pts(2*P.fit)}</span></div>
-     <div class="row"><span>National mood</span><span>${pts(2*P.mood)}</span></div>
-     <div class="row"><span>Campaign strength</span><span>${pts(2*P.str)}</span></div>
-     <div class="row"><span>Popular extra policies</span><span>${pts(2*P.pop)}</span></div>
-     <div class="row" style="border-bottom:1px solid var(--ink)"><b>Your sim</b><b>${mStr(2*c.s-1)}</b></div>
-   </div>
+   <h3>Why it moved</h3>${whyRows(c.P,c.s0,c.s)}
    <button class="btn ghost" id="backst">← Back to ${RES.states[sid].n}</button>`;
   document.getElementById("backst").onclick=()=>{selCounty=null;refresh();};
 }
+const OFFN={sen:"Senate",gov:"Governor",house:"House"};
+function raceLabel(r){
+  if(OFFICE==="house") return `${r.st}-${r.seat===0?"AL":r.seat}`;
+  if(OFFICE==="sen") return `${RES.states[r.fips].n}${r.special?" (special)":""}`;
+  return RES.states[r.fips].n;
+}
+function sideRaces(el){
+  const s=shown;
+  if(selRace){ const r=s.races.find(x=>x.id===selRace&&x.fips===selState); if(r) return sideOneRace(el,r); }
+  if(selState){
+    const rs=s.byState[selState]||[];
+    el.innerHTML=`<div class="kicker">${YEAR} · ${OFFN[OFFICE]}</div><div class="big" style="font-size:38px">${RES.states[selState].n}</div>
+      ${rs.length?`<table style="margin-top:10px"><tr><th>${OFFICE==="house"?"District":"Race"}</th><th>Candidates</th><th style="text-align:right">Sim</th><th style="text-align:right">Real</th></tr>
+      ${rs.sort((a,b)=>(+a.seat||0)-(+b.seat||0)).map(r=>`<tr class="click" data-r="${r.id}"><td>${OFFICE==="house"?(r.seat===0?"At-large":ord(r.seat)):(r.special?"Special":"Regular")}</td>
+        <td>${r.fixed?`${r.W[0]} <span class="fine">(${r.fixed==="I"?"independent":"unopposed"})</span>`:`<span class="dtx">${last(r.D[0])}</span> v <span class="rtx">${last(r.R[0])}</span>`}</td>
+        <td class="n ${r.win==="D"?'dtx':r.win==="R"?'rtx':''}">${r.fixed?r.fixed:mStr(2*r.s-1)}</td><td class="n">${r.fixed?r.fixed:mStr(2*r.s0-1)}</td></tr>`).join("")}</table>
+      <p class="fine">Click a race to change its candidates.</p>`:`<p>No ${OFFICE==="gov"?"race for governor":"Senate race"} here in ${YEAR}.</p>`}`;
+    el.querySelectorAll("[data-r]").forEach(t=>t.onclick=()=>{selRace=t.dataset.r;side();});
+    if(rs.length===1&&OFFICE!=="house"){ selRace=rs[0].id; side(); }
+    return;
+  }
+  const up=s.races.length, flips=s.races.filter(r=>r.win!==r.win0);
+  const head = OFFICE==="house"? `House · ${up} seats` : OFFICE==="sen"? `Senate · ${up} seats up` : `Governor · ${up} races`;
+  const closest=s.races.filter(r=>!r.fixed).sort((a,b)=>Math.abs(a.s-.5)-Math.abs(b.s-.5)).slice(0,8);
+  const seats=[...s.races].sort((a,b)=>b.s-a.s);
+  el.innerHTML=`<div class="kicker">${YEAR} · ${head} · ${stale?"last run":"your simulation"}</div>
+   <div class="big"><span class="d">D ${s.D}</span> · <span class="r">R ${s.R}</span>${s.I?` · <span style="color:${IND}">I ${s.I}</span>`:""}</div>
+   ${OFFICE==="house"?`<div class="seats">${seats.map(r=>`<i style="background:${r.win==="D"?"var(--D)":r.win==="R"?"var(--R)":IND};opacity:${r.fixed?1:.45+Math.min(.55,Math.abs(r.s-.5)*4)}" title="${raceLabel(r)}"></i>`).join("")}</div><div class="evlab"><span>${s.D} D</span><span>218 for a majority</span><span>${s.R} R</span></div>`
+     :`<div class="evbar"><i style="width:${s.D/up*100}%;background:var(--D)"></i><i style="width:${s.I/up*100}%;background:${IND}"></i><i style="flex:1;background:var(--R)"></i></div><div class="evlab"><span>${s.D} D</span><span>${up} ${OFFICE==="sen"?"seats":"races"}</span><span>${s.R} R</span></div>`}
+   <div class="stats">
+     <div><div class="k">Really happened</div><div class="v"><span class="dtx">${s.D0}</span> · <span class="rtx">${s.R0}</span>${s.I0?` · ${s.I0}`:""}</div></div>
+     <div><div class="k">${OFFICE==="house"?"D majority chance":"D seats, likely range"}</div><div class="v">${OFFICE==="house"?Math.round(s.pMaj*100)+"%":s.lo+" to "+s.hi}</div></div>
+   </div>
+   <h3>${flips.length?flips.length+" "+(OFFICE==="house"?"seat":"race")+(flips.length>1?"s":"")+" flipped from the real result":"Nothing flipped yet"}</h3>
+   <div class="flips">${flips.slice(0,40).map(r=>`<span class="tag ${r.win==="D"?'dtx':'rtx'}" data-st="${r.fips}" data-r="${r.id}">${raceLabel(r)} → ${r.win}</span>`).join("")}${flips.length>40?" and "+(flips.length-40)+" more":""}${flips.length?"":"Move the parties' platforms below, nudge the national mood, then hit Run."}</div>
+   <h3 style="margin-top:14px">Closest races</h3>
+   <table><tr><th>${OFFICE==="house"?"Seat":"State"}</th><th>Matchup</th><th style="text-align:right">Sim</th><th style="text-align:right">Real</th></tr>
+   ${closest.map(r=>`<tr class="click" data-st="${r.fips}" data-r="${r.id}"><td>${raceLabel(r)}</td><td><span class="dtx">${last(r.D[0])}</span> v <span class="rtx">${last(r.R[0])}</span></td><td class="n ${r.win==="D"?'dtx':'rtx'}">${mStr(2*r.s-1)}</td><td class="n">${mStr(2*r.s0-1)}</td></tr>`).join("")}</table>
+   <p class="fine" style="margin-top:10px">${OFFICE==="house"?"Each square is one seat, sorted from safest D to safest R. ":""}Races with no real opponent or an independent winner stay as they were.</p>`;
+  el.querySelectorAll("[data-r]").forEach(t=>t.onclick=()=>{ const sid=t.dataset.st; selState=sid; selRace=t.dataset.r; zoomTo(stateFeat[sid]); document.getElementById("up").style.display=""; refresh(); });
+}
+function sideOneRace(el,r){
+  const key=`${OFFICE}|${YEAR}|${r.id}`, adj=raceAdj[key]||{D:0,R:0};
+  const pct=c=>r.w?((c[2]/r.w)*100).toFixed(1)+"%":"";
+  el.innerHTML=`<div class="kicker">${YEAR} · ${OFFICE==="house"?"House":OFFICE==="sen"?"Senate":"Governor"}${r.special?" · special election":""}</div>
+   <div class="big" style="font-size:36px">${OFFICE==="house"?`${RES.states[r.fips].n} ${r.seat===0?"at-large":ord(r.seat)}`:RES.states[r.fips].n}</div>
+   ${r.fixed?`<p>${r.W[0]} won ${r.fixed==="I"?"as an independent":"without a real opponent from the other major party"}, so this one stays as it was.</p>`:`
+   <div class="evbar"><i style="width:${r.s*100}%;background:var(--D)"></i><i style="flex:1;background:var(--R)"></i><span class="mid"></span></div>
+   <div class="evlab"><span class="dtx">${r.D[0]} ${fmtPct(r.s)}</span><span class="rtx">${r.R[0]} ${fmtPct(1-r.s)}</span></div>
+   <div class="stats">
+     <div><div class="k">Your sim</div><div class="v ${r.s>.5?'dtx':'rtx'}">${mStr(2*r.s-1)}</div></div>
+     <div><div class="k">Real result</div><div class="v ${r.s0>.5?'dtx':'rtx'}">${mStr(2*r.s0-1)}</div></div>
+     <div><div class="k">D win chance</div><div class="v">${Math.round(r.pD*100)}%</div></div>
+     <div><div class="k">Votes cast</div><div class="v">${r.w.toLocaleString()}</div></div>
+   </div>`}
+   <h3>Real results</h3>
+   <table>${r.cs.map(c=>`<tr><td>${c[0]}${c[3]?" ✓":""}</td><td class="n">${c[1]||""}</td><td class="n">${c[2].toLocaleString()}</td><td class="n">${pct(c)}</td></tr>`).join("")}</table>
+   ${r.fixed?"":`<h3 style="margin-top:14px">Change this race's candidates</h3>
+   <div class="iss"><div class="t"><span class="dtx">${r.D[0]}</span><span class="eff">${adj.D>0?"+":""}${adj.D}</span></div><input type="range" min="-5" max="5" step="1" value="${adj.D}" data-side="D"><div class="ends"><span>weak candidate</span><span>star candidate</span></div></div>
+   <div class="iss"><div class="t"><span class="rtx">${r.R[0]}</span><span class="eff">${adj.R>0?"+":""}${adj.R}</span></div><input type="range" min="-5" max="5" step="1" value="${adj.R}" data-side="R"><div class="ends"><span>weak candidate</span><span>star candidate</span></div></div>
+   <h3 style="margin-top:10px">Why it moved</h3>${r.P?whyRows(r.P,r.s0,r.s):""}`}
+   <button class="btn ghost" id="backst">← Back to ${RES.states[r.fips].n}</button>`;
+  el.querySelectorAll("input[data-side]").forEach(i=>i.oninput=()=>{ const a=raceAdj[key]||(raceAdj[key]={D:0,R:0}); a[i.dataset.side]=+i.value; i.parentElement.querySelector(".eff").textContent=(+i.value>0?"+":"")+i.value; markStale(); });
+  document.getElementById("backst").onclick=()=>{selRace=null; side();};
+}
 /* ---------- candidate builder ---------- */
 function buildCands(){
-  const Y=YEARS[YEAR], el=document.getElementById("cands");
+  const I=issuesFor(), el=document.getElementById("cands"), pres=OFFICE==="pres";
   el.innerHTML=["D","R"].map(p=>`<div class="cand ${p}">
-     <div class="kicker">${p==="D"?"Democrat":"Republican"} · real nominee ${Y[p]}</div>
-     <input class="nm" data-p="${p}" value="${cand[p].name.replace(/"/g,"&quot;")}" aria-label="Candidate name">
+     <div class="kicker">${pres?`${p==="D"?"Democrat":"Republican"} · real nominee ${YEARS[YEAR][p]}`:`${p==="D"?"Democratic":"Republican"} platform for every ${OFFICE==="house"?"House":OFFICE==="sen"?"Senate":"governor's"} race in ${YEAR}`}</div>
+     ${pres?`<input class="nm" data-p="${p}" value="${cand[p].name.replace(/"/g,"&quot;")}" aria-label="Candidate name">`:`<div class="nm" style="border-bottom:2px solid currentColor">${p==="D"?"Democrats":"Republicans"}</div>`}
      <div class="inner">
-     ${Y.issues.map(is=>`<div class="iss"><div class="t"><span>${is.n}</span><span class="eff" id="eff-${p}-${is.k}"></span></div>
+     ${I.list.map(is=>`<div class="iss"><div class="t"><span>${is.n}</span><span class="eff" id="eff-${p}-${is.k}"></span></div>
         <div class="rng"><input type="range" min="-2" max="2" step="0.1" value="${cand[p].pos[is.k]}" data-p="${p}" data-k="${is.k}" aria-label="${is.n}"><span class="real" style="left:calc(${(is[p]+2)/4*100}% - 1px)"></span></div>
         <div class="ends"><span>${ISSUE_INFO[is.k].ends[0]}</span><span>${ISSUE_INFO[is.k].ends[1]}</span></div></div>`).join("")}
-     <div class="iss"><div class="t"><span>Campaign strength</span><span class="eff" id="str-${p}">average</span></div>
-       <input type="range" min="-5" max="5" step="1" value="${cand[p].strength}" data-p="${p}" data-str="1" aria-label="Campaign strength">
-       <div class="ends"><span>gaffes, no money</span><span>great ads, great debates</span></div></div>
+     <div class="iss"><div class="t"><span>${pres?"Campaign":"Party"} strength</span><span class="eff" id="str-${p}">average</span></div>
+       <input type="range" min="-5" max="5" step="1" value="${cand[p].strength}" data-p="${p}" data-str="1" aria-label="Strength">
+       <div class="ends"><span>${pres?"gaffes, no money":"scandals, no money"}</span><span>${pres?"great ads, great debates":"great recruits, great ground game"}</span></div></div>
      <h3 style="margin-top:16px">Other policies</h3>
      <textarea data-p="${p}" placeholder="${p==="D"?"Like: lower drug prices, build more housing, background checks":"Like: secure the border, cut taxes, more oil drilling"}">${cand[p].text||""}</textarea>
      <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" data-ext="${p}">Extend</button><span class="fine">Turns your notes into a full platform and adds it to the math.</span></div>
@@ -545,23 +718,23 @@ function buildCands(){
      </div></div>`).join("");
   el.querySelectorAll("input.nm").forEach(i=>i.oninput=()=>{cand[i.dataset.p].name=i.value; side();});
   el.querySelectorAll("input[type=range]").forEach(i=>i.oninput=()=>{
-    const p=i.dataset.p; if(i.dataset.str){cand[p].strength=+i.value;} else cand[p].pos[i.dataset.k]=+i.value;
-    schedule(); });
+    const p=i.dataset.p; if(i.dataset.str){cand[p].strength=+i.value;} else cand[p].pos[i.dataset.k]=+i.value; labels(); markStale(); });
   el.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{cand[t.dataset.p].text=t.value;});
   el.querySelectorAll("[data-ext]").forEach(b=>b.onclick=()=>extend(b.dataset.ext));
-  ["D","R"].forEach(p=>{ if(cand[p].policies.length) renderPlatform(p); });
+  ["D","R"].forEach(p=>renderPlatform(p));
   labels();
+  const ii=document.getElementById("issues");
+  ii.innerHTML = I.list.map(i=>`<li><b>${i.n}.</b> ${i.why||""}</li>`).join("") +
+    (I.src==="generic"?`<li class="fine">I haven't researched the issues for ${YEAR} yet, so this year uses a general set of issues.</li>`: I.src!=="year"?`<li class="fine">These come from the polling for the ${I.src} presidential race, the closest year I've researched.</li>`:"");
 }
-function extend(p){
-  const {out,miss}=parsePolicies(cand[p].text||"");
-  cand[p].policies=out; cand[p].miss=miss; renderPlatform(p); schedule();
-}
+function extend(p){ const {out,miss}=parsePolicies(cand[p].text||""); cand[p].policies=out; cand[p].miss=miss; renderPlatform(p); labels(); markStale(); }
 function renderPlatform(p){
-  const Y=YEARS[YEAR], el=document.getElementById("plat-"+p), out=cand[p].policies, miss=cand[p].miss||[];
+  const iss=issuesFor().list, el=document.getElementById("plat-"+p), out=cand[p].policies, miss=cand[p].miss||[];
+  if(!el) return;
   if(!out.length && !miss.length){ el.innerHTML=""; return; }
   const dir=d=>d<0?"more liberal":d>0?"more conservative":"neither side";
-  el.innerHTML=`<div class="kicker" style="margin-top:6px">${nm(p)}'s platform</div><ul style="padding-left:18px;margin:4px 0">
-   ${out.map(({L})=>{ const inYear=Y.issues.find(i=>i.k===L.k);
+  el.innerHTML=`<div class="kicker" style="margin-top:6px">${nm(p)}' platform</div><ul style="padding-left:18px;margin:4px 0">
+   ${out.map(({L})=>{ const inYear=iss.find(i=>i.k===L.k);
      const eff = L.d===0? "" : `<span class="chip">${(inYear?inYear.n:ISSUE_INFO[L.k].n)} · ${dir(L.d)}</span>`;
      return `<li><b>${L.l}.</b> ${L.t}${eff}${L.p?'<span class="chip">broadly popular</span>':""}</li>`; }).join("")}
    ${miss.map(s=>`<li class="miss">"${s.replace(/</g,"&lt;")}" didn't match anything in the policy library, so it doesn't change the math.</li>`).join("")}</ul>`;
@@ -569,11 +742,62 @@ function renderPlatform(p){
 function labels(){
   const lab=x=>Math.abs(x)<.15?"center":(x<0?"liberal ":"conservative ")+Math.abs(x).toFixed(1);
   for(const p of ["D","R"]){ const e=effPositions(p);
-    for(const is of YEARS[YEAR].issues){ const el=document.getElementById(`eff-${p}-${is.k}`); if(el){ const base=cand[p].pos[is.k], eff=e.pos[is.k];
+    for(const is of issuesFor().list){ const el=document.getElementById(`eff-${p}-${is.k}`); if(el){ const base=cand[p].pos[is.k], eff=e.pos[is.k];
       el.textContent = lab(eff) + (Math.abs(eff-base)>.01?" (with extras)":""); } }
     const s=document.getElementById("str-"+p); if(s) s.textContent = cand[p].strength===0?"average":(cand[p].strength>0?"+":"")+cand[p].strength;
   }
   const m=+document.getElementById("mood").value; document.getElementById("moodv").textContent = m===0?"even":(m>0?"D +":"R +")+Math.abs(m)+" pts";
+}
+/* ---------- run with animation ---------- */
+function markStale(){ stale=true; paint(); side(); }
+function revealOrder(){
+  let units;
+  if(OFFICE==="pres"&&useCounties()){
+    const states=Object.keys(RES.states).filter(s=>!selState||s===selState).sort((a,b)=>centroidX[b]-centroidX[a]);
+    units=[]; for(const s of states){ const cs=Object.keys(countyFeat).filter(f=>f.slice(0,2)===s).sort(()=>Math.random()-.5); units.push(...cs); }
+  } else {
+    units=Object.keys(RES.states).sort((a,b)=>(centroidX[b]+Math.random()*60)-(centroidX[a]+Math.random()*60));
+  }
+  return units;
+}
+function runElection(){
+  if(anim) return;
+  run(); shown=sim; stale=false; mode="sim";
+  document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x.dataset.m==="sim"));
+  const order=revealOrder(), total=order.length, dur=Math.min(6500,2500+total*1.2);
+  revealed=new Set(); const t0=performance.now(); let i=0;
+  const btn=document.getElementById("runbtn"); btn.disabled=true; btn.textContent="Counting…";
+  anim=true; paint(); tally(0,total);
+  function step(now){
+    const want=Math.min(total,Math.floor((now-t0)/dur*total));
+    if(want>i){ const batch=order.slice(i,want); batch.forEach(u=>revealed.add(u)); i=want;
+      const sel=new Set(batch);
+      cPaths.filter(f=>sel.has(OFFICE==="pres"&&useCounties()?f.id:f.id.slice(0,2))).attr("fill",unitFill);
+      tally(i,total); }
+    if(i<total) requestAnimationFrame(step);
+    else { anim=null; revealed=null; btn.disabled=false; btn.textContent="Run the election"; paint(); side(); }
+  }
+  requestAnimationFrame(step);
+}
+function tally(i,total){
+  const el=document.getElementById("side"), S=shown;
+  let d=0,r=0,label;
+  const statesIn=new Set([...revealed].map(u=>u.slice(0,2)));
+  if(OFFICE==="pres"){
+    // a state's electoral votes count once all of it is in
+    const done=s=>!useCounties()||[...revealed].filter(u=>u.slice(0,2)===s).length>=Object.keys(countyFeat).filter(f=>f.slice(0,2)===s).length;
+    for(const s of statesIn){ if(!done(s)) continue; const st=S.states[s]; if(st.s>.5)d+=st.ev; else r+=st.ev; }
+    label="electoral votes";
+  } else {
+    for(const x of S.races){ if(!statesIn.has(x.fips)) continue; if(x.win==="D")d++; else if(x.win==="R")r++; }
+    label=OFFICE==="house"?"seats":OFFICE==="sen"?"seats":"governorships";
+  }
+  const goal=OFFICE==="pres"?538:S.races.length;
+  el.innerHTML=`<div class="kicker">${YEAR} · Election night · ${Math.round(i/total*100)}% counted</div>
+   <div class="big"><span class="d">${OFFICE==="pres"?last(nm("D")):"D"} ${d}</span> · <span class="r">${OFFICE==="pres"?last(nm("R")):"R"} ${r}</span></div>
+   <div class="evbar"><i style="width:${d/goal*100}%;background:var(--D)"></i><i style="flex:1;background:#fff"></i><i style="width:${r/goal*100}%;background:var(--R)"></i>${OFFICE==="pres"?'<span class="mid"></span>':""}</div>
+   <div class="evlab"><span>${label}</span><span>${OFFICE==="pres"?"270 to win":OFFICE==="house"?"218 for a majority":""}</span><span></span></div>
+   <p class="fine" style="margin-top:14px">Polls close east to west. ${statesIn.size} of ${OFFICE==="pres"&&selState?1:51} reporting.</p>`;
 }
 /* ---------- search ---------- */
 let index=[];
@@ -582,7 +806,7 @@ function buildIndex(){
   for(const f in countyFeat){ const sid=f.slice(0,2); if(sid==="02") continue; index.push({t:countyFeat[f].properties.name+", "+RES.states[sid].a, c:f, k:"county"}); }
   const q=document.getElementById("q"), sg=document.getElementById("sugg"); let hits=[], on=0;
   const show=()=>{ sg.innerHTML=hits.map((h,i)=>`<div class="${i===on?'on':''}" data-i="${i}">${h.t}${h.k==="county"?"":" <span class='fine'>(state)</span>"}</div>`).join(""); sg.style.display=hits.length?"block":"none"; sg.querySelectorAll("div").forEach(d=>d.onmousedown=e=>{e.preventDefault();go(hits[+d.dataset.i]);}); };
-  const go=h=>{ if(!h) return; q.value=h.t; sg.style.display="none"; h.c?pickCounty(h.c):pickState(h.s); document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"}); };
+  const go=h=>{ if(!h) return; q.value=h.t; sg.style.display="none"; (h.c&&OFFICE==="pres")?pickCounty(h.c):pickState(h.s||h.c.slice(0,2)); document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"}); };
   q.oninput=()=>{ const v=q.value.trim().toLowerCase().replace(/ county/,""); on=0;
     if(v.length<2){hits=[];return show();}
     hits=index.filter(h=>h.t.toLowerCase().startsWith(v)).concat(index.filter(h=>!h.t.toLowerCase().startsWith(v)&&h.t.toLowerCase().includes(v))).slice(0,9); show(); };
@@ -590,34 +814,41 @@ function buildIndex(){
   q.onblur=()=>setTimeout(()=>sg.style.display="none",150);
 }
 /* ---------- wiring ---------- */
-let raf=0;
-function schedule(){ if(raf) return; raf=requestAnimationFrame(()=>{raf=0; refresh();}); }
-function refresh(){ run(); paint(); side(); labels(); document.getElementById("where").textContent = selCounty&&countyFeat[selCounty]? countyFeat[selCounty].properties.name+", "+RES.states[selCounty.slice(0,2)].a : selState? RES.states[selState].n : "United States"; }
+function refresh(){ paint(); side(); labels();
+  document.getElementById("where").textContent = selCounty&&countyFeat[selCounty]? countyFeat[selCounty].properties.name+", "+RES.states[selCounty.slice(0,2)].a : selState? RES.states[selState].n : "United States"; }
 function setYear(y){
-  YEAR=+y; YI=RES.years.indexOf(YEAR);
-  const keepText={D:cand.D.text,R:cand.R.text};
-  initCands(); cand.D.text=keepText.D||""; cand.R.text=keepText.R||"";
-  ["D","R"].forEach(p=>{ if(cand[p].text){ const r=parsePolicies(cand[p].text); cand[p].policies=r.out; cand[p].miss=r.miss; } });
+  YEAR=+y; YI=OFFICE==="pres"?RES.years.indexOf(YEAR):-1;
+  selRace=null; if(selState&&OFFICE!=="pres"){ selCounty=null; }
+  initCands();
   document.querySelectorAll(".yy").forEach(e=>e.textContent=YEAR);
-  document.getElementById("dl-year").textContent = `${YEAR} · ${YEARS[YEAR].D} vs. ${YEARS[YEAR].R}`;
-  document.getElementById("issues").innerHTML = YEARS[YEAR].issues.map(i=>`<li><b>${i.n}.</b> ${i.why}</li>`).join("");
-  buildCands(); refresh();
+  document.getElementById("dl-year").textContent = OFFICE==="pres"? `${YEAR} · ${YEARS[YEAR].D} vs. ${YEARS[YEAR].R}` : `${YEAR} · ${OFFICES[OFFICE]} races`;
+  document.getElementById("detailw").style.display = OFFICE==="pres"?"":"none";
+  buildCands(); run(); shown=sim; stale=false; refresh();
+}
+function setOffice(o){
+  OFFICE=o; const ys=yearsFor(o), sel=document.getElementById("year");
+  sel.innerHTML=ys.map(y=>`<option value="${y}">${y}${o==="pres"?` · ${YEARS[y].D.split(" ").pop()} vs. ${YEARS[y].R.split(" ").pop()}`:""}</option>`).join("");
+  const keep=ys.includes(YEAR)?YEAR:ys[0]; sel.value=keep;
+  if(selState) { selCounty=null; }
+  setYear(keep);
 }
 async function boot(){
-  const ys=document.getElementById("year");
-  ys.innerHTML=Object.keys(YEARS).reverse().map(y=>`<option value="${y}">${y} · ${YEARS[y].D.split(" ").pop()} vs. ${YEARS[y].R.split(" ").pop()}</option>`).join("");
-  [RES,TOPO]=await Promise.all([fetch("data/results.json").then(r=>r.json()),fetch("data/counties-albers-10m.json").then(r=>r.json())]);
+  [RES,TOPO,RACES]=await Promise.all([fetch("data/results.json").then(r=>r.json()),fetch("data/counties-albers-10m.json").then(r=>r.json()),fetch("data/races.json").then(r=>r.json())]);
+  for(const f in RES.states) A2F[RES.states[f].a]=f;
   buildMap(); buildIndex();
-  ys.onchange=()=>setYear(ys.value);
-  document.getElementById("mood").oninput=schedule;
+  document.getElementById("year").onchange=e=>setYear(e.target.value);
+  document.getElementById("mood").oninput=()=>{labels(); markStale();};
   document.getElementById("up").onclick=goUS;
-  document.getElementById("reset").onclick=()=>{ document.getElementById("mood").value=0; cand.D.text=cand.R.text=""; setYear(YEAR); };
-  document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b)); mode=b.dataset.m; paint(); });
-  document.querySelectorAll("#detail button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#detail button").forEach(x=>x.classList.toggle("on",x===b)); detail=b.dataset.d; paint(); });
-  setYear(2024);
+  document.getElementById("runbtn").onclick=runElection;
+  document.getElementById("reset").onclick=()=>{ document.getElementById("mood").value=0; cand.D.text=cand.R.text=""; for(const k in raceAdj) delete raceAdj[k]; setYear(YEAR); };
+  document.querySelectorAll("#office button").forEach(b=>b.onclick=()=>{ if(anim) return; document.querySelectorAll("#office button").forEach(x=>x.classList.toggle("on",x===b)); setOffice(b.dataset.o); });
+  document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{ if(anim) return; document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b)); mode=b.dataset.m; paint(); });
+  document.querySelectorAll("#detail button").forEach(b=>b.onclick=()=>{ if(anim) return; document.querySelectorAll("#detail button").forEach(x=>x.classList.toggle("on",x===b)); detail=b.dataset.d; paint(); });
+  setOffice("pres");
 }
 boot().catch(err=>{ document.getElementById("mapbox").innerHTML='<div class="loading">The map data didn\'t load. Try refreshing.</div>'; console.error(err); });
 })();
+
 </script>
 </body>
 </html>
