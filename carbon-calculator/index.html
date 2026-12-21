@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Carbon Calculator · Aiden Huff</title>
+<meta name="description" content="Estimate your household's yearly CO2 from energy and driving, using EPA emission factors.">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .breakdown .rowb { display:grid; grid-template-columns: 150px 1fr 90px; gap:12px; align-items:center; margin:10px 0; font-size:16px; }
+  .breakdown .bar { height: 12px; }
+  .total-line { display:flex; gap:40px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="../">Aiden Huff</a>
+    <nav><a href="../#projects">Projects</a><a href="#sources">Sources</a></nav>
+  </header>
+
+  <h1 class="fade" style="font-size:clamp(38px,7vw,60px)">Home Carbon Calculator</h1>
+  <p class="lede fade d1">Grab a utility bill and a rough idea of how much your family drives. This shows how much CO₂ your household puts out in a year, where it comes from, and what would actually make a dent.</p>
+
+  <section>
+    <div class="section-head"><h2>Your household</h2></div>
+    <div class="grid2">
+      <div>
+        <p class="label">Home energy</p>
+        <div class="field"><label>Electricity (kWh per month)</label><input type="number" id="kwh" min="0" value="700"></div>
+        <div class="field"><label>Natural gas (therms per month)</label><input type="number" id="therms" min="0" value="60"></div>
+        <div class="field"><label>Heating oil (gallons per year)</label><input type="number" id="oil" min="0" value="0"></div>
+        <div class="field"><label>Propane (gallons per year)</label><input type="number" id="propane" min="0" value="0"></div>
+        <div class="field"><label>People in the household</label><input type="number" id="people" min="1" value="4"></div>
+      </div>
+      <div>
+        <p class="label">Driving</p>
+        <div class="field"><label>Car 1 miles per year</label><input type="number" id="m1" min="0" value="12000"></div>
+        <div class="field"><label>Car 1 fuel economy (mpg)</label><input type="number" id="g1" min="1" value="25"></div>
+        <div class="field"><label>Car 2 miles per year</label><input type="number" id="m2" min="0" value="8000"></div>
+        <div class="field"><label>Car 2 fuel economy (mpg)</label><input type="number" id="g2" min="1" value="30"></div>
+        <p class="note">Gas cars only. Leave a car at 0 miles if you don't have it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="label">Your yearly total</span>
+    <div class="total-line" style="margin-top:10px">
+      <div><div class="big" id="total">–</div><div class="note">metric tons of CO₂ per year</div></div>
+      <div><div class="big" id="per" style="color:var(--moss)">–</div><div class="note">per person</div></div>
+      <div><div class="big" id="cars" style="color:var(--clay)">–</div><div class="note">average gas cars' worth of CO₂</div></div>
+    </div>
+    <div class="breakdown" id="breakdown" style="margin-top:28px"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>What if?</h2></div>
+    <p class="note" style="margin-top:-12px">Move these to see what each change would save. They stack.</p>
+    <div class="grid2">
+      <div class="field"><label>Use less electricity <span class="val" id="vElec"></span></label><input type="range" id="wElec" min="0" max="50" value="0"></div>
+      <div class="field"><label>Solar covers this much of your electricity <span class="val" id="vSolar"></span></label><input type="range" id="wSolar" min="0" max="100" step="5" value="0"></div>
+      <div class="field"><label>Use less heating fuel <span class="val" id="vHeat"></span></label><input type="range" id="wHeat" min="0" max="50" value="0"></div>
+      <div class="field"><label>Drive less <span class="val" id="vDrive"></span></label><input type="range" id="wDrive" min="0" max="50" value="0"></div>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <span class="label">With those changes</span>
+      <div style="display:flex;gap:40px;flex-wrap:wrap;margin-top:8px">
+        <div><div class="big" id="newTotal">–</div><div class="note">tons per year</div></div>
+        <div><div class="big" id="saved" style="color:var(--moss)">–</div><div class="note">tons saved per year</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="section-head"><h2>Sources and assumptions</h2></div>
+    <table>
+      <thead><tr><th>Source of CO₂</th><th class="n">Factor</th><th>Where it comes from</th></tr></thead>
+      <tbody>
+        <tr><td>Electricity</td><td class="n">0.394 kg / kWh</td><td>EPA, eGRID2022 U.S. national average including line losses</td></tr>
+        <tr><td>Natural gas</td><td class="n">5.3 kg / therm</td><td>EPA Greenhouse Gas Equivalencies</td></tr>
+        <tr><td>Heating oil</td><td class="n">10.28 kg / gallon</td><td>EPA, 431.87 kg CO₂ per 42-gallon barrel</td></tr>
+        <tr><td>Propane</td><td class="n">5.62 kg / gallon</td><td>EPA, 236.0 kg CO₂ per 42-gallon barrel</td></tr>
+        <tr><td>Gasoline</td><td class="n">8.887 kg / gallon</td><td>EPA and DOT common conversion factor</td></tr>
+        <tr><td>Average gas car</td><td class="n">4.29 t / year</td><td>EPA (updated October 2024)</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:16px">Factors are from the <a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references">EPA Greenhouse Gas Equivalencies Calculator, Calculations and References</a>. This counts CO₂ only, from home energy and driving. It leaves out food, flights and the stuff you buy. Electricity uses the national grid average, so a home on a cleaner grid, like most of upstate New York, would come out lower.</p>
+  </section>
+
+  <footer><span><a href="../">← Back to projects</a></span><span>Built by Aiden Huff · Dec 2026</span></footer>
+</div>
+
+<script>
+const F = { elec: 0.394, gas: 5.3, oil: 10.28, propane: 5.62, gasoline: 8.887, car: 4290 };
+const $ = id => document.getElementById(id);
+const n = id => Math.max(0, +$(id).value || 0);
+const t = kg => (kg / 1000).toFixed(1);
+const COLORS = { Electricity:'#46573a', 'Natural gas':'#7a8a5c', 'Heating oil':'#9c4f2b', Propane:'#c4835a', Driving:'#1e1c19' };
+
+function calc(w){
+  const elec = n('kwh') * 12 * F.elec * (1 - w.elec) * (1 - w.solar);
+  const gas = n('therms') * 12 * F.gas * (1 - w.heat);
+  const oil = n('oil') * F.oil * (1 - w.heat);
+  const prop = n('propane') * F.propane * (1 - w.heat);
+  const drive = ((n('m1') / Math.max(1, n('g1'))) + (n('m2') / Math.max(1, n('g2')))) * F.gasoline * (1 - w.drive);
+  return { 'Electricity': elec, 'Natural gas': gas, 'Heating oil': oil, 'Propane': prop, 'Driving': drive };
+}
+const sum = o => Object.values(o).reduce((a,b)=>a+b,0);
+
+function update(){
+  const w = { elec: n('wElec')/100, solar: n('wSolar')/100, heat: n('wHeat')/100, drive: n('wDrive')/100 };
+  $('vElec').textContent = n('wElec') + '%'; $('vSolar').textContent = n('wSolar') + '%';
+  $('vHeat').textContent = n('wHeat') + '%'; $('vDrive').textContent = n('wDrive') + '%';
+  const now = calc({elec:0,solar:0,heat:0,drive:0}), after = calc(w);
+  const total = sum(now), totalAfter = sum(after);
+  $('total').textContent = t(total);
+  $('per').textContent = t(total / Math.max(1, n('people')));
+  $('cars').textContent = (total / F.car).toFixed(1);
+  const max = Math.max(...Object.values(now), 1);
+  $('breakdown').innerHTML = Object.entries(now).filter(([,v]) => v > 0).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+    `<div class="rowb"><span>${k}</span><div class="bar"><div style="width:${(v/max*100).toFixed(1)}%;background:${COLORS[k]}"></div></div><span class="n" style="text-align:right;font-family:var(--mono);font-size:13px">${t(v)} t · ${Math.round(v/total*100)}%</span></div>`).join('');
+  $('newTotal').textContent = t(totalAfter);
+  $('saved').textContent = t(total - totalAfter);
+}
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', update));
+update();
+</script>
+</body>
+</html>
